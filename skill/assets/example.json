@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "updated": "2027-11-20",
+  "trip": {
+    "name": "示例：伊斯坦布尔 5 天",
+    "dates": "示例日期",
+    "travelers": "2 人",
+    "origin": "示例出发地",
+    "budget_tier": "经济档",
+    "passport": "示例：中国护照，持阿联酋居留",
+    "return_by": "示例：最晚周日 22:00 到家，次日上班",
+    "pace": "适中，每天 2～3 站",
+    "interests": "示例：古迹、街头小吃；不想排长队",
+    "loyalty": "示例：IHG 约 6 万分；万豪无",
+    "booked": []
+  },
+  "publish": {
+    "url": null,
+    "html": null
+  },
+  "decisions": [
+    {
+      "card": "pick",
+      "question": "去哪",
+      "options": [
+        "伊斯坦布尔 5 天",
+        "第比利斯 4 天"
+      ],
+      "recommend": "示例推荐：伊斯坦布尔",
+      "choice": "伊斯坦布尔 5 天",
+      "reason": "示例理由",
+      "date": "示例日期"
+    },
+    {
+      "card": "overview",
+      "question": "只玩伊斯坦布尔，还是加卡帕多奇亚",
+      "options": [
+        "只玩伊斯坦布尔",
+        "加卡帕多奇亚 2 天"
+      ],
+      "recommend": "示例推荐：只玩伊斯坦布尔",
+      "choice": null
+    }
+  ],
+  "pick": {
+    "window": "示例：11/27–12/5 假期",
+    "note": "示例：3 个候选，机票均为往返每人实查价",
+    "candidates": [
+      {
+        "id": "ist",
+        "name": "伊斯坦布尔",
+        "lat": 41.0082,
+        "lon": 28.9784,
+        "days": "5 天",
+        "dates": "示例：11/28–12/2（提前一天回，票价低 AED 200）",
+        "flight": "示例：往返 AED 1,100 / 人",
+        "budget": "示例：经济档约 ¥6,000 / 人",
+        "season": "示例：12 月 8–14℃，常下雨",
+        "visa": "示例：电子签，1 天出",
+        "cost": "示例：冬天偏冷",
+        "chosen": true,
+        "sources": [
+          {
+            "platform": "Google Flights",
+            "date": "示例日期"
+          }
+        ]
+      },
+      {
+        "id": "tbs",
+        "name": "第比利斯",
+        "lat": 41.7151,
+        "lon": 44.8271,
+        "days": "4 天",
+        "flight": "待查",
+        "budget": "示例：经济档约 ¥4,500 / 人",
+        "visa": "示例：免签",
+        "sources": []
+      }
+    ]
+  },
+  "cities": [
+    {
+      "id": "ist",
+      "name": "伊斯坦布尔",
+      "lat": 41.0082,
+      "lon": 28.9784,
+      "tier": "none",
+      "visit": true,
+      "days": "D1–D5",
+      "what": "示例城市说明。",
+      "review": "示例口碑（未调研）。",
+      "areas": [
+        {
+          "name": "苏丹艾哈迈德（老城）",
+          "lat": 41.0055,
+          "lon": 28.9768,
+          "radius_km": 1.0,
+          "note": "示例分区说明"
+        }
+      ],
+      "sources": [
+        {
+          "platform": "小红书",
+          "status": "未读到"
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "id": "hagia",
+      "city": "ist",
+      "name": "圣索菲亚大教堂",
+      "lat": 41.0086,
+      "lon": 28.9802,
+      "type": "景点",
+      "tier": "none",
+      "what": "示例",
+      "review": "示例（未调研）",
+      "sources": []
+    },
+    {
+      "id": "blue",
+      "city": "ist",
+      "name": "蓝色清真寺",
+      "lat": 41.0054,
+      "lon": 28.9768,
+      "type": "景点",
+      "tier": "none",
+      "what": "示例",
+      "review": "示例（未调研）",
+      "sources": []
+    },
+    {
+      "id": "galata",
+      "city": "ist",
+      "name": "加拉塔塔",
+      "lat": 41.0256,
+      "lon": 28.9741,
+      "type": "景点",
+      "tier": "none",
+      "what": "示例",
+      "review": "示例（未调研）",
+      "sources": []
+    },
+    {
+      "id": "karakoy",
+      "city": "ist",
+      "name": "示例餐厅：Karaköy Lokantası",
+      "lat": 41.0233,
+      "lon": 28.9779,
+      "type": "餐厅",
+      "tier": "none",
+      "what": "示例：土耳其家常菜",
+      "review": "示例（未调研）",
+      "sources": []
+    }
+  ],
+  "transport": [],
+  "stays": [],
+  "days": [
+    {
+      "n": 1,
+      "date": "示例",
+      "title": "老城",
+      "intensity": "normal",
+      "stops": [
+        {
+          "place": "hagia",
+          "slot": "上午"
+        },
+        {
+          "place": "blue",
+          "slot": "下午",
+          "move": {
+            "mode": "步行",
+            "minutes": 5
+          }
+        },
+        {
+          "place": "karakoy",
+          "slot": "晚餐",
+          "move": {
+            "mode": "电车",
+            "minutes": 20
+          }
+        },
+        {
+          "place": "galata",
+          "slot": "傍晚",
+          "move": {
+            "mode": "电车",
+            "minutes": 25
+          }
+        }
+      ],
+      "stay": "@ist"
+    }
+  ],
+  "todo": [
+    {
+      "kind": "订票",
+      "item": "示例：去程航班",
+      "deadline": "示例日期",
+      "where": "https://www.google.com/travel/flights",
+      "done": false
+    },
+    {
+      "kind": "出发前",
+      "item": "示例：办电子签",
+      "deadline": "示例日期",
+      "where": "官方电子签网站",
+      "done": false
+    }
+  ]
+}
