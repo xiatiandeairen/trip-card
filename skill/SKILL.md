@@ -18,7 +18,7 @@ disable-model-invocation: true
 
 1. 改 `trip.json`。完成判据：只动了这次内容或决定影响到的字段。
 2. 运行 `python3 <本目录>/scripts/build.py <行程目录>`。底图首次使用时会下载到 `$XDG_CACHE_HOME/trip-card/`（默认 `~/.cache/trip-card/`）。完成判据：输出"已生成 …trip.html"和"完整度"清单；校验失败时输出会指出字段路径。
-3. 用 Artifact 工具发布 `trip.html`：`publish.url` 为空时新发布，并把返回的链接写回 `publish.url`；不为空时带上这个 `url` 发布。上一步提示写了 `geo.json` 时，用 `files` 把它一起带上。完成判据：返回的链接等于 `publish.url`。
+3. 用 Artifact 工具发布 `trip.html`：数据目录在工作目录之外，发布工具读不到，先把 `trip.html`（和 `geo.json`）复制到 scratchpad 再发布那份副本。`publish.url` 为空时新发布，并把返回的链接写回 `publish.url`；不为空时带上这个 `url` 发布。上一步提示写了 `geo.json` 时，用 `files` 把它一起带上。完成判据：返回的链接等于 `publish.url`。
 
 ## 流程
 
