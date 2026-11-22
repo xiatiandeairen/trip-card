@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "updated": "2027-11-20",
   "trip": {
     "name": "示例：伊斯坦布尔 5 天",
@@ -20,7 +20,7 @@
   },
   "decisions": [
     {
-      "card": "pick",
+      "stage": "pick",
       "question": "去哪",
       "options": [
         "伊斯坦布尔 5 天",
@@ -32,13 +32,24 @@
       "date": "示例日期"
     },
     {
-      "card": "overview",
+      "stage": "skeleton",
       "question": "只玩伊斯坦布尔，还是加卡帕多奇亚",
       "options": [
         "只玩伊斯坦布尔",
         "加卡帕多奇亚 2 天"
       ],
       "recommend": "示例推荐：只玩伊斯坦布尔",
+      "choice": null
+    },
+    {
+      "stage": "city",
+      "city": "ist",
+      "question": "住哪个区",
+      "options": [
+        "苏丹艾哈迈德（老城）",
+        "卡拉柯伊"
+      ],
+      "recommend": "示例推荐：老城，D1 景点都在步行范围",
       "choice": null
     }
   ],
@@ -86,7 +97,6 @@
       "lat": 41.0082,
       "lon": 28.9784,
       "tier": "none",
-      "visit": true,
       "days": "D1–D5",
       "what": "示例城市说明。",
       "review": "示例口碑（未调研）。",
@@ -96,7 +106,8 @@
           "lat": 41.0055,
           "lon": 28.9768,
           "radius_km": 1.0,
-          "note": "示例分区说明"
+          "note": "示例分区说明",
+          "recommend": true
         }
       ],
       "sources": [
@@ -104,7 +115,9 @@
           "platform": "小红书",
           "status": "未读到"
         }
-      ]
+      ],
+      "order": 1,
+      "nights": 4
     }
   ],
   "places": [
@@ -155,9 +168,51 @@
       "what": "示例：土耳其家常菜",
       "review": "示例（未调研）",
       "sources": []
+    },
+    {
+      "id": "ist_airport",
+      "city": "ist",
+      "name": "伊斯坦布尔机场 IST",
+      "lat": 41.2753,
+      "lon": 28.7519,
+      "type": "机场",
+      "tier": "none",
+      "sources": []
     }
   ],
-  "transport": [],
+  "transport": [
+    {
+      "id": "out",
+      "kind": "international",
+      "from": "示例出发地",
+      "to": "伊斯坦布尔 IST",
+      "date": "示例日期",
+      "mode": "飞机",
+      "carrier": "示例航司",
+      "depart": "09:00",
+      "arrive": "13:00",
+      "price": "示例：往返 AED 1,100 / 人（含税）",
+      "price_grade": "official",
+      "selected": true,
+      "sources": [
+        {
+          "platform": "航司官网",
+          "date": "示例日期"
+        }
+      ]
+    },
+    {
+      "id": "ist_in",
+      "kind": "local",
+      "city": "ist",
+      "from": "伊斯坦布尔机场",
+      "to": "老城",
+      "mode": "机场大巴",
+      "price": "示例：约 TRY 200 / 人",
+      "price_grade": "listing",
+      "sources": []
+    }
+  ],
   "stays": [],
   "days": [
     {
@@ -195,7 +250,8 @@
           }
         }
       ],
-      "stay": "@ist"
+      "stay": "@ist",
+      "city": "ist"
     }
   ],
   "todo": [
@@ -204,7 +260,8 @@
       "item": "示例：去程航班",
       "deadline": "示例日期",
       "where": "https://www.google.com/travel/flights",
-      "done": false
+      "done": false,
+      "ref": "out"
     },
     {
       "kind": "出发前",

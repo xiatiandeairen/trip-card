@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""trip-card 生成脚本：校验 trip.json → 算完整度清单 → 截取 Natural Earth 底图 → 注入模板 → trip.html。
+"""trip-card 生成脚本：校验 trip.json → 算完整度清单 → 出地图 → 截取 Natural Earth 底图 → 注入模板 → trip.html。
 
-用法: build.py <行程目录或 trip.json> [--out 输出文件]
+用法: build.py <行程目录或 trip.json> [--out 输出文件] [--stage 发布目录] [--no-maps]
   校验失败时打印出错字段路径、退出码 1，不写任何文件。
-  底图数据首次使用时下载到 $XDG_CACHE_HOME/trip-card/（默认 ~/.cache/trip-card/），之后只读缓存。
-只用 Python 标准库。
+  地图写到行程目录的 maps/：route.svg（全程路线）、city-<城市>.svg（决策版）、share-<城市>.svg/.png（分享版）。
+  --stage：把 trip.html、geo.json、maps/ 复制到发布目录（Artifact 工具只能读工作目录和 scratchpad）。
+  底图和地图数据首次使用时下载到 $XDG_CACHE_HOME/trip-card/（默认 ~/.cache/trip-card/），之后只读缓存。
+只用 Python 标准库；分享版 PNG 需要本机装有 Chrome，没有时只出 SVG。
 """
-import json, sys, os, argparse, urllib.request
+import json, sys, os, argparse, shutil, subprocess, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -17,7 +19,11 @@ NE_FILES = {"land": "ne_10m_land", "countries": "ne_50m_admin_0_countries", "riv
 INLINE_LIMIT = 100_000  # 超过就拆成 geo.json，随网页一起发布
 
 TIERS = {"hang", "top", "good", "npc", "la", "none"}
-CARDS = {"pick", "overview", "city", "reviews", "transport", "stays", "budget", "final"}
+# 阶段：选目的地 → 出行门槛 → 线路速览 → 骨架（顺序、晚数、城市间交通）→ 逐城（city，带 city 字段）→ 住宿 → 预算 → 最终
+STAGES = {"pick", "gate", "route", "skeleton", "city", "stays", "budget", "final"}
+TRANSPORT_KINDS = {"international", "intercity", "local", "excursion"}
+PRICE_GRADES = {"official", "platform", "listing"}       # 官方实价 / 平台实价 / 挂单起价或估计
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 # 开工信息：缺了就进完整度清单，不挡生成（⓪ 阶段目的地还没定）
 INTAKE = {"dates": "日期", "travelers": "人数", "origin": "出发地", "budget_tier": "预算档",
           "passport": "证件和居留身份", "return_by": "最晚哪天几点回到、次日是否上班"}
@@ -60,7 +66,7 @@ def validate(t):
     """返回警告列表；有错误时抛 Invalid（带字段路径）。"""
     warns = []
     need(isinstance(t, dict), "trip.json", "顶层应为对象")
-    need(t.get("schema") == 1, "schema", f"只支持版本 1，实际是 {t.get('schema')!r}")
+    need(t.get("schema") == 2, "schema", f"只支持版本 2，实际是 {t.get('schema')!r}")
     trip = t.get("trip")
     need(isinstance(trip, dict) and trip.get("name"), "trip.name", "缺少行程名称")
 
@@ -73,6 +79,8 @@ def validate(t):
         need(c.get("name"), p + ".name", "缺少名称")
         need(c.get("tier", "none") in TIERS, p + ".tier", f"只能是 {sorted(TIERS)}")
         check_coord(c, p, False)
+        if c.get("order") is not None:
+            need(isinstance(c["order"], int), p + ".order", "应为整数（第几站）")
         for j, a in enumerate(c.get("areas", [])):
             check_coord(a, f"{p}.areas[{j}]", True)
         check_sources(c.get("sources", []), p + ".sources")
@@ -96,13 +104,27 @@ def validate(t):
             p = f"{key}[{i}]"
             need(x.get("id") and x["id"] not in ids, p + ".id", f"缺少或重复：{x.get('id')!r}")
             ids.add(x["id"])
-            if key == "stays" and x.get("city") is not None:
+            if x.get("city") is not None:
                 need(x["city"] in city_ids, p + ".city", f"{x['city']!r} 不存在于 cities")
+            if key == "transport":
+                k = x.get("kind")
+                need(k in TRANSPORT_KINDS, p + ".kind", f"只能是 {sorted(TRANSPORT_KINDS)}，实际是 {k!r}")
+                if k == "intercity":
+                    for f in ("from_city", "to_city"):
+                        need(x.get(f) in city_ids, f"{p}.{f}", f"{x.get(f)!r} 不存在于 cities")
+                if k in ("local", "excursion"):
+                    need(x.get("city") in city_ids, p + ".city", "local 和 excursion 要写所属城市")
+                if k == "excursion":
+                    need(x.get("place") in place_ids, p + ".place", f"{x.get('place')!r} 不存在于 places")
+                if x.get("price_grade") is not None:
+                    need(x["price_grade"] in PRICE_GRADES, p + ".price_grade", f"只能是 {sorted(PRICE_GRADES)}")
             check_sources(x.get("sources", []), p + ".sources")
 
     for i, d in enumerate(t.get("days", [])):
         p = f"days[{i}]"
         need(isinstance(d.get("n"), int), p + ".n", "缺少天序号")
+        if d.get("city") is not None:
+            need(d["city"] in city_ids, p + ".city", f"{d['city']!r} 不存在于 cities")
         for j, s in enumerate(d.get("stops", [])):
             sp = f"{p}.stops[{j}]"
             need(s.get("place") in place_ids, sp + ".place", f"{s.get('place')!r} 不存在于 places")
@@ -135,7 +157,9 @@ def validate(t):
 
     for i, dc in enumerate(t.get("decisions", [])):
         p = f"decisions[{i}]"
-        need(dc.get("card") in CARDS, p + ".card", f"只能是 {sorted(CARDS)}，实际是 {dc.get('card')!r}")
+        need(dc.get("stage") in STAGES, p + ".stage", f"只能是 {sorted(STAGES)}，实际是 {dc.get('stage')!r}")
+        if dc["stage"] == "city":
+            need(dc.get("city") in city_ids, p + ".city", "逐城阶段的决定要写所属城市")
         need(dc.get("question"), p + ".question", "缺少问题")
     return warns
 
@@ -148,16 +172,20 @@ def gaps(t):
     for k, label in INTAKE.items():
         if not trip.get(k):
             add("开工信息", f"缺{label}")
+    cname = {c["id"]: c["name"].split(" ")[0] for c in t.get("cities", [])}
     for d in t.get("decisions", []):
         if d.get("choice") is None:
-            add("待定", d.get("question", ""))
+            add("待定", (f"{cname[d['city']]}：" if d.get("city") in cname else "") + d.get("question", ""))
     for x in t.get("transport", []):
         if x.get("selected") and str(x.get("price", "")).strip() in UNPRICED:
             add("待查价", f"{x.get('from')} → {x.get('to')}" + (f"（{x['date']}）" if x.get("date") else ""))
     chosen = {s.get("city") for s in t.get("stays", []) if s.get("selected")}
-    for c in t.get("cities", []):
-        if c.get("visit") and c.get("id") not in chosen:
-            add("未定住宿", c.get("name", c.get("id")))
+    planned = {d.get("city") for d in t.get("days", []) if d.get("stops") and not d.get("tbd")}
+    for c in sorted((c for c in t.get("cities", []) if c.get("order") is not None), key=lambda c: c["order"]):
+        if c["id"] not in planned:
+            add("未排日程", c.get("name", c["id"]))
+        if c["id"] not in chosen:
+            add("未定住宿", c.get("name", c["id"]))
     for td in t.get("todo", []):
         if not td.get("done"):
             add(td["kind"], td["item"] + (f"（截止 {td['deadline']}）" if td.get("deadline") else ""))
@@ -279,10 +307,44 @@ def bbox_of(t):
     return [min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad]
 
 
+def make_maps(t, outdir):
+    """出全程路线图、每个城市的决策版和分享版地图，返回 {route, city:{id:路径}, share:{id:路径}}（相对 outdir）。"""
+    sys.path.insert(0, str(HERE))
+    import citymap, routemap, sharemap
+    d = outdir / "maps"
+    d.mkdir(exist_ok=True)
+    res = {"route": None, "city": {}, "share": {}, "png": {}}
+    def put(name, svg):
+        (d / name).write_text(svg)
+        return f"maps/{name}"
+    svg = routemap.render(t, CACHE)
+    if svg:
+        res["route"] = put("route.svg", svg)
+    for c in sorted((c for c in t.get("cities", []) if c.get("order") is not None), key=lambda c: c["order"]):
+        svg = citymap.render(t, c["id"], CACHE)
+        if svg:
+            res["city"][c["id"]] = put(f"city-{c['id']}.svg", svg)
+        svg = sharemap.render(t, c["id"], CACHE)
+        if svg:
+            res["share"][c["id"]] = put(f"share-{c['id']}.svg", svg)
+            if os.path.exists(CHROME):              # 分享版转 PNG：发社媒要图片，不要 SVG
+                html = d / f".share-{c['id']}.html"
+                html.write_text(f'<meta charset="utf-8"><body style="margin:0"><img src="share-{c["id"]}.svg" width="1080">')
+                png = d / f"share-{c['id']}.png"
+                subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1080,1440",
+                                f"--screenshot={png}", html.as_uri()], capture_output=True, timeout=120)
+                html.unlink()
+                if png.exists():
+                    res["png"][c["id"]] = f"maps/share-{c['id']}.png"
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("--out")
+    ap.add_argument("--stage", help="把生成物复制到这个目录，供发布")
+    ap.add_argument("--no-maps", action="store_true", help="跳过城市地图（离线或只改文字时）")
     a = ap.parse_args()
     src = Path(a.src)
     tj = src / "trip.json" if src.is_dir() else src
@@ -304,9 +366,22 @@ def main():
     payload = {"bbox": b, **geo}
     geo_s = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
     out = Path(a.out) if a.out else tj.parent / "trip.html"
+    maps = {"route": None, "city": {}, "share": {}, "png": {}}
+    if not a.no_maps:
+        try:
+            maps = make_maps(trip, out.parent.resolve())
+        except Exception as e:                      # 地图下载失败不挡生成；页面只是少图
+            print(f"警告：地图没生成（{e}），可稍后重跑；用 --no-maps 跳过")
+    md = out.parent / "maps"
+    if md.exists():                                 # --no-maps 或部分失败：沿用上次生成的图
+        maps["route"] = maps["route"] or ("maps/route.svg" if (md / "route.svg").exists() else None)
+        for f in sorted(md.glob("*.*")):
+            for pre, key in (("city-", "city"), ("share-", "share" if f.suffix == ".svg" else "png")):
+                if f.name.startswith(pre) and f.suffix in (".svg", ".png"):
+                    maps[key].setdefault(f.stem[len(pre):], f"maps/{f.name}")
     tpl = TEMPLATE.read_text()
     gs = gaps(trip)
-    trip_s = json.dumps({**trip, "_gaps": gs}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    trip_s = json.dumps({**trip, "_gaps": gs, "_maps": maps}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     if len(geo_s) > INLINE_LIMIT:
         (out.parent / "geo.json").write_text(geo_s)
         geo_inline = "null"
@@ -318,6 +393,19 @@ def main():
                .replace("/*__TRIP__*/null", trip_s).replace("/*__GEO__*/null", geo_inline))
     out.write_text(html)
     print(f"已生成 {out}（底图 {len(geo_s)//1000}KB，来源：{'/'.join(sorted(mode))}）")
+    files = [m for m in [maps["route"], *maps["city"].values(), *maps["share"].values(), *maps["png"].values()] if m]
+    if files:
+        print("地图：" + "、".join(files))
+    if a.stage:
+        st = Path(a.stage)
+        st.mkdir(parents=True, exist_ok=True)
+        shutil.copy(out, st / "trip.html")
+        if (out.parent / "geo.json").exists() and geo_inline == "null":
+            shutil.copy(out.parent / "geo.json", st / "geo.json")
+        if (out.parent / "maps").exists():
+            shutil.copytree(out.parent / "maps", st / "maps", dirs_exist_ok=True)
+        pub = ["geo.json"] * (geo_inline == "null") + [f for f in files if f.endswith(".svg")]   # PNG 在对话里发，页面里不能下载
+        print(f"已复制到 {st}；发布时 files 带上：{', '.join(pub) or '无'}")
     if gs:
         print(f"完整度：还差 {len(gs)} 项")
         for g in gs:
