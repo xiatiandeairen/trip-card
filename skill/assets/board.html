@@ -101,6 +101,7 @@ button{font:inherit;color:inherit}
 .stop .t{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;padding-top:1px}
 .stop .t small{display:block;font-weight:400;color:var(--faint);font-size:12px}
 .stop h3{font-size:16px;margin:0;font-weight:700}
+.stop h3 .cut{font-weight:600;font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:0 6px;margin-left:8px;vertical-align:2px}
 .stop h3 .en{font-weight:400;font-size:12.5px;color:var(--faint);margin-left:8px}
 .lines{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:13.5px}
 .lines li{display:grid;grid-template-columns:22px 1fr;gap:4px}
@@ -256,9 +257,9 @@ function dayView(date){
   var days=D.days,i=days.findIndex(function(d){return d.date===date}),d=days[i],prev=days[i-1],next=days[i+1];
   var first=next&&(next.stops||[])[0];
   var h='<header class="dhead"><div class="kick">第 '+d.n+' 天 · '+wd(d.date)+(d.tag?" · "+e(d.tag):"")+'</div><h2>'+md(d.date)+" "+e(d.title||"")+'</h2>'+
-   '<div class="facts"><div><b>前一晚</b>'+e(prev&&prev.stay?stayName(prev.stay):"—")+'</div><div><b>今晚</b>'+e(d.stay?stayName(d.stay):(d.last?"回家":"未定"))+'</div>'+
+   '<div class="facts"><div><b>前一晚</b>'+e(prev&&prev.stay?stayName(prev.stay):"—")+'</div><div><b>今晚</b>'+e(d.stay?stayName(d.stay):(d.last?"回家":"未定"))+(d.arrive?" · "+e(d.arrive):"")+'</div>'+
    '<div><b>日出日落 · 天气</b>'+e(d.sun||"待查")+" · "+e(d.weather||"临近出发补")+'</div><div><b>明天</b>'+e(first?(first.time||"")+" "+first.name:"—")+'</div></div>'+
-   ((d.hard||[]).length?'<div class="chips">'+d.hard.map(function(x){return'<span'+(/前/.test(x)?' class="warn"':'')+'>'+e(x)+'</span>'}).join("")+'</div>':'')+'</header>';
+   ((d.hard||[]).length?'<div class="chips">'+d.hard.map(function(x){var o=typeof x==="string"?{text:x}:x;return'<span'+(o.warn?' class="warn"':'')+'>'+e(o.text)+'</span>'}).join("")+'</div>':'')+'</header>';
   var end=d.date+"T23:59:59",todo=[];
   dayBookings(d).forEach(function(b){
     if(b.status==="todo"&&b.book_by&&b.book_by.at.slice(0,10)<=d.date)todo.push("订 "+b.name+"，最晚 "+atText(b.book_by.at));
@@ -274,7 +275,7 @@ function dayView(date){
     if(s.see)lines+=li("👀",e(s.see));if(s.eat)lines+=li("🍽",e(s.eat));
     (s.warn||[]).forEach(function(w){lines+=li("⚠️",e(w),1)});
     (s.notes||[]).forEach(function(n){var m=/^(\S+)\s(.*)$/.exec(n);lines+=m?li(m[1],e(m[2])):li("·",e(n))});
-    h+='<div class="stop"><div class="t">'+e(s.time||s.slot||"")+(s.until?'<small>到 '+e(s.until)+'</small>':'')+'</div><div><h3>'+e(s.name||pl.name||"")+(pl.name_en?'<span class="en">'+e(pl.name_en)+'</span>':'')+'</h3>'+
+    h+='<div class="stop"><div class="t">'+e(s.time||s.slot||"")+(s.until?'<small>到 '+e(s.until)+'</small>':'')+'</div><div><h3>'+e(s.name||pl.name||"")+(pl.name_en?'<span class="en">'+e(pl.name_en)+'</span>':'')+(s.cut?'<span class="cut">累了先砍</span>':'')+'</h3>'+
       (lines?'<ul class="lines">'+lines+'</ul>':'')+(s.booking&&BK[s.booking]?bkBar(BK[s.booking]):'')+'</div></div>';
   });
   if(d.stay&&BK[d.stay])h+='<div class="stop"><div class="t">今晚</div><div><h3>'+e(BK[d.stay].name)+'</h3>'+bkBar(BK[d.stay])+'</div></div>';

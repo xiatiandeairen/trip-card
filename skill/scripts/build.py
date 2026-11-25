@@ -210,6 +210,9 @@ def validate(t):
             need(d["city"] in city_ids, p + ".city", f"{d['city']!r} 不存在于 cities")
         if d.get("stay") is not None:
             need(d["stay"] in bk_ids, p + ".stay", f"{d['stay']!r} 不存在于 bookings")
+        for j, h in enumerate(d.get("hard", [])):
+            need(isinstance(h, str) or (isinstance(h, dict) and h.get("text")), f"{p}.hard[{j}]",
+                 "应为文字，或 {text, warn}（warn 为 true 时标红）")
         for j, s in enumerate(d.get("stops", [])):
             sp = f"{p}.stops[{j}]"
             need(s.get("place") in place_ids or s.get("name"), sp, "要写 place（places 的 id）或 name")
@@ -290,7 +293,8 @@ def counts(t):
     B = t.get("bookings", [])
     return {"booked": sum(b["status"] == "booked" for b in B),
             "act": sum(b["status"] == "todo" for b in B) + sum(1 for b in B if b.get("action") and not b["action"].get("done"))
-                   + sum(s["status"] == "open" for s in t.get("issues", [])),
+                   + sum(s["status"] == "open" for s in t.get("issues", []))
+                   + sum(1 for s in t.get("issues", []) for o in s.get("opinions", []) if o.get("needs_user") and not o.get("resolved")),
             "local": sum(b["status"] in ("local", "site", "day") for b in B),
             "issues": len(t.get("issues", []))}
 
