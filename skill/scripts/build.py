@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """trip-card 生成脚本：读档案和 trip.json → 校验 → 推算（钱、截止、计数、完整度）→ 出地图 → 写生成物 → 行程目录自动提交。
 
-用法: build.py [行程目录] [--no-maps] [--no-commit] [--now ISO时间]
+用法: build.py [行程目录] [--stage 目录] [--no-maps] [--no-commit] [--now ISO时间]
   不给行程目录时用 $XDG_STATE_HOME/trip-card/current 记着的当前行程；给了就把它记成当前行程。
   校验失败时打印出错字段路径、退出码 1，不写任何文件。
-  生成物写到 $XDG_CACHE_HOME/trip-card/out/<行程目录名>/：board-data.json、maps/。
+  生成物写到 $XDG_CACHE_HOME/trip-card/out/<行程目录名>/：board.html（行程黑板）、board-data.json、maps/。
+  --stage 目录：把 board.html 复制过去，供 Artifact 工具发布（它只读工作目录和 scratchpad）。
   行程目录是本地 git 仓库（没有就初始化，docs/ 不入库），每次成功生成后提交一次。
 只用 Python 标准库；分享版 PNG 需要本机装有 Chrome，没有时只出 SVG。
 """
-import json, sys, os, re, argparse, subprocess
+import json, sys, os, re, argparse, subprocess, shutil
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -16,6 +17,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from paths import CACHE, profile_path, state_dir  # noqa: E402
 
+BOARD = HERE.parent / "assets" / "board.html"
+PLACE_KEEP = ("id", "name", "name_en", "city", "type")   # 黑板只用到这些，其余字段不进页面
 SCHEMA = 3
 TIERS = {"hang", "top", "good", "npc", "la", "none"}
 PLACE_DECISIONS = {"keep", "cut", "tbd"}
@@ -441,6 +444,20 @@ def existing_maps(outdir):
     return res
 
 
+def write_board(trip, derived, outdir):
+    """把数据注入 board.html 模板。页面只带黑板要用的字段，地点只留名字和英文名。"""
+    data = {k: trip.get(k) for k in ("trip", "issues", "bookings", "days", "todo", "carry", "publish")}
+    data["places"] = [{k: p[k] for k in PLACE_KEEP if k in p} for p in trip.get("places", [])]
+    data["_"] = {k: derived[k] for k in ("now", "money", "deadlines", "counts", "gaps", "turns")}
+    s = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    html = BOARD.read_text().replace("/*__DATA__*/null", s, 1)
+    name = trip["trip"]["name"].replace("&", "&amp;").replace("<", "&lt;")
+    html = html.replace("<title>行程黑板</title>", f"<title>{name}</title>", 1)
+    out = outdir / "board.html"
+    out.write_text(html)
+    return out
+
+
 # ---------- git ----------
 def commit(tripdir, now):
     """行程目录自动提交一次；没变化时不提交。返回短哈希或 None。"""
@@ -474,6 +491,7 @@ def resolve_trip(arg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("trip", nargs="?")
+    ap.add_argument("--stage", help="把 board.html 复制到这个目录，供发布")
     ap.add_argument("--no-maps", action="store_true", help="跳过地图（离线或只改文字时），沿用上次的图")
     ap.add_argument("--no-commit", action="store_true", help="不提交行程目录（测试样本用）")
     ap.add_argument("--now", help="当前时间，ISO 带时区（测试用；默认取系统时间）")
@@ -511,7 +529,13 @@ def main():
                "counts": counts(trip), "gaps": gs, "maps": maps, "turns": turns,
                "profile": {k: profile.get(k) for k in ("home", "currency")}}
     (outdir / "board-data.json").write_text(json.dumps({**trip, "_": derived}, ensure_ascii=False, indent=1))
-    print(f"已生成 {outdir}/board-data.json")
+    board = write_board(trip, derived, outdir)
+    print(f"已生成 {board}（{board.stat().st_size // 1000}KB）")
+    if a.stage:
+        st = Path(a.stage).expanduser()
+        st.mkdir(parents=True, exist_ok=True)
+        shutil.copy(board, st / "board.html")
+        print(f"已复制到 {st / 'board.html'}，发布这个文件")
     m, c = derived["money"], derived["counts"]
     print(f"计数：已订 {c['booked']} · 要处理 {c['act']} · 当地 {c['local']} · 讨论 {c['issues']}")
     print(f"钱（{m['base']}）：合计 {m['total'][0]:,.0f}–{m['total'][1]:,.0f}；已付 {m['paid']['range'][0]:,.0f}；"
