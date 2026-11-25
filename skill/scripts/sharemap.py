@@ -27,13 +27,17 @@ def _overpass(bbox, cache, what="base"):
     s, w, n, e = bbox
     d = cache / ("osm" if what == "base" else "osm-coast")
     d.mkdir(parents=True, exist_ok=True)
+    hits = []
     for f in d.glob("*.json"):
         try:
             fs, fw, fn, fe = map(float, f.stem.split("_"))
         except ValueError:
             continue
-        if fs <= s and fw <= w and fn >= n and fe >= e:
-            return json.loads(f.read_text())["elements"]
+        area = (fn - fs) * (fe - fw)
+        if fs <= s and fw <= w and fn >= n and fe >= e and area <= 16 * (n - s) * (e - w):
+            hits.append((area, f))                         # 只复用不太大的缓存：大范围数据会让图膨胀到几十 MB
+    if hits:
+        return json.loads(min(hits)[1].read_text())["elements"]
     ps, pw = (n - s) * 0.25, (e - w) * 0.25            # 外扩 25%，取景微调时能复用
     s, w, n, e = round(s - ps, 4), round(w - pw, 4), round(n + ps, 4), round(e + pw, 4)
     q = (f'[out:json][timeout:180];('
@@ -132,7 +136,8 @@ def _sea(coast, X, Y, rect):
 
 def base(o, X, Y, bbox, px_per_km, cache, rect=None):
     """自绘矢量底图：海面（由海岸线拼出）、公园、河流、水面、主干道（白色加描边）。分享版和决策版共用。
-    rect：画框在画布上的范围 (x0, y0, x1, y1)，拼海面时用。"""
+    rect：画框在画布上的范围 (x0, y0, x1, y1)，拼海面时用。返回 (海面多边形, 岛)，供"住宿区落在海里"检查。"""
+    polys, islands = [], []
     if rect:
         try:
             polys, islands = _sea(_overpass(bbox, cache, "coast"), X, Y, rect)
@@ -156,8 +161,11 @@ def base(o, X, Y, bbox, px_per_km, cache, rect=None):
                       else "river" if e["tags"].get("waterway") == "river" else "canal" if e["tags"].get("waterway") == "canal"
                       else "road")
     groups = {"park": [], "waterpoly": [], "river": [], "canal": [], "road": []}
+    s0, w0, n0, e0 = bbox
+    def near(g):                                         # 整条都在画框外的不画
+        return any(s0 <= p["lat"] <= n0 and w0 <= p["lon"] <= e0 for p in g)
     for e in els:
-        if "geometry" in e:
+        if "geometry" in e and near(e["geometry"]):
             groups[kind(e)].append(e)
     for e in groups["park"]:
         o.append(f'<path d="{path(e["geometry"])}Z" fill="{C["park"]}"/>')
@@ -171,6 +179,18 @@ def base(o, X, Y, bbox, px_per_km, cache, rect=None):
         o.append(f'<path d="{path(e["geometry"])}" fill="none" stroke="{C["case"]}" stroke-width="{rank(e)*2+2:.1f}" stroke-linecap="round"/>')
     for e in groups["road"]:
         o.append(f'<path d="{path(e["geometry"])}" fill="none" stroke="{C["road"]}" stroke-width="{rank(e)*2:.1f}" stroke-linecap="round"/>')
+    return polys, islands
+
+
+def in_sea(x, y, polys, islands):
+    """点是否落在海面里（射线法）。"""
+    def inside(g):
+        c = False
+        for (x1, y1), (x2, y2) in zip(g, g[1:] + g[:1]):
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                c = not c
+        return c
+    return any(inside(g) for g in polys) and not any(inside(g) for g in islands)
 
 
 
@@ -183,7 +203,8 @@ def render(trip, city_id, cache):
     city = next(c for c in trip["cities"] if c["id"] == city_id)
     P = {p["id"]: p for p in trip["places"]}
     dd = [(f'D{d["n"]} · {d.get("date", "")} {d.get("title", "")}'.strip(),
-           [s["place"] for s in d["stops"] if P[s["place"]].get("type") not in ("机场", "车站") and "lat" in P[s["place"]]])
+           [s["place"] for s in d["stops"] if P[s["place"]].get("type") not in ("机场", "车站") and "lat" in P[s["place"]]
+            and P[s["place"]].get("city") == city_id])             # 当天去了别的城市的站（如飞到阿斯旺后的集市）不拉进这张图
           for d in days]
     dd = [x for x in dd if x[1]]
     stays = [(a["name"], "住 " + a["nights"] if a.get("nights") else "住") for a in city.get("areas", []) if a.get("selected")]
@@ -205,6 +226,8 @@ def _render(trip, city_id, days, stays, cache, draft=False):
           [(areas[n]["lat"], areas[n]["lon"]) for n, _ in stays]          # 机场车站不参与取景，画面外的画在边缘
 
     mx, my, mw, mh = MAP
+    rows = max(len(ids) for _, ids in days)
+    mh -= max(0, rows - 3) * 58                           # 清单超过 3 行就压缩地图，底部不溢出
     lat0 = sum(p[0] for p in pts) / len(pts)
     k = math.cos(math.radians(lat0))
     xs, ys = [lo * k for _, lo in pts], [la for la, _ in pts]
@@ -223,7 +246,10 @@ def _render(trip, city_id, days, stays, cache, draft=False):
 
     # 标题区
     nights = city.get("days", "")
-    o.append(f'<text x="56" y="92" font-size="26" letter-spacing="3" fill="{C["faint"]}">{_esc(trip["trip"]["name"].split("（")[0])}</text>')
+    import re
+    total = sum(c.get("nights") or 0 for c in trip["cities"] if c.get("order") is not None)
+    kicker = re.sub(r"\s*\d+\s*天.*$", "", trip["trip"]["name"].split("（")[0]) + (f" · {total} 晚" if total else "")
+    o.append(f'<text x="56" y="92" font-size="26" letter-spacing="3" fill="{C["faint"]}">{_esc(kicker)}</text>')
     o.append(f'<text x="52" y="178" font-size="92" font-weight="700" fill="{C["ink"]}">{_esc(city["name"].split(" ")[0])}</text>')
     tw = 92 * 1.02 * len(city["name"].split(" ")[0])
     if draft:
@@ -254,9 +280,11 @@ def _render(trip, city_id, days, stays, cache, draft=False):
             d_ = "M" + " L".join(f'{X(P[i]["lat"], P[i]["lon"]):.1f},{Y(P[i]["lat"], P[i]["lon"]):.1f}' for i in ids if i not in far)
             o.append(f'<path d="{d_}" fill="none" stroke="{col}" stroke-width="7" stroke-dasharray="1 15" stroke-linecap="round" stroke-linejoin="round"/>')
 
+    taken = []
     def pill(x, y, text, fill, fg="#fff", fs=24, anchor="middle"):
         w = sum(fs * (1.0 if ord(c) > 255 else 0.6) for c in text) + 28
         x0 = x - w / 2 if anchor == "middle" else x - w if anchor == "end" else x
+        taken.append((x0, y - fs, x0 + w, y + fs))
         o.append(f'<rect x="{x0:.1f}" y="{y-fs*0.85:.1f}" width="{w:.1f}" height="{fs*1.7:.1f}" rx="{fs*0.85:.1f}" fill="{fill}"/>'
                  f'<text x="{x0+w/2:.1f}" y="{y+fs*0.35:.1f}" text-anchor="middle" font-size="{fs}" font-weight="600" fill="{fg}">{_esc(text)}</text>')
 
@@ -275,8 +303,18 @@ def _render(trip, city_id, days, stays, cache, draft=False):
         used_corner[slot] = used_corner.get(slot, -1) + 1
         base = 44 + (70 if not right and not top else 0)  # 左下角留给比例尺
         py_ = (my + base + 50 * used_corner[slot]) if top else (my + mh - base - 50 * used_corner[slot])
-        pill(mx + mw - 24 if right else mx + 24, py_, f"{name} {arrow} 约 {km:.0f} km", fill, fs=22, anchor="end" if right else "start")
+        px_ = mx + mw - 24 if right else mx + 24
+        w_ = sum(22 * (1.0 if ord(c) > 255 else 0.6) for c in name) + 200
+        x0_ = px_ - w_ if right else px_
+        busy = taken + [(qx - 30, qy - 30, qx + 30, qy + 30) for qx, qy in pin_xy]
+        free = lambda y: not any(not (x0_ + w_ < a or x0_ > c or y + 22 < b or y - 22 > d) for a, b, c, d in busy)
+        cands = [my + 44 + 50 * i for i in range(3)] + [my + mh - 114 - 50 * i for i in range(3)]   # 上角 3 格、下角 3 格（下角让开比例尺）
+        if not top:
+            cands = cands[3:] + cands[:3]
+        py_ = next((y for y in cands if free(y)), py_)   # 挑第一个不压住宿标签和编号点的位置
+        pill(px_, py_, f"{name} {arrow} 约 {km:.0f} km", fill, fs=22, anchor="end" if right else "start")
     used_corner = {}
+    pin_xy = [(X(P[i]["lat"], P[i]["lon"]), Y(P[i]["lat"], P[i]["lon"])) for _, ids in days for i in ids if i not in far]
 
     for h in hubs:
         name = ("✈ " if h["type"] == "机场" else "") + h["name"].split(" ")[0]
@@ -287,12 +325,15 @@ def _render(trip, city_id, days, stays, cache, draft=False):
             edge(hx, hy, h["lat"], h["lon"], name, "#46555C")
 
     # 编号点（后画，压在最上面）
-    n = 0
+    n, pins = 0, []
     for d, (_, ids) in enumerate(days):
         col = DAY_COLORS[d % len(DAY_COLORS)]
         for i in ids:
             n += 1
             x, y = X(P[i]["lat"], P[i]["lon"]), Y(P[i]["lat"], P[i]["lon"])
+            while any(abs(x - qx) < 50 and abs(y - qy) < 50 for qx, qy in pins):   # 离得太近的点错开，编号不叠
+                x += 52
+            pins.append((x, y))
             if i in far:
                 edge(x, y, P[i]["lat"], P[i]["lon"], f'{n} {P[i]["name"]}', col)
                 continue
@@ -322,7 +363,7 @@ def _render(trip, city_id, days, stays, cache, draft=False):
             p = P[i]
             o.append(f'<circle cx="{x+18}" cy="{yy-10}" r="17" fill="{col}"/>'
                      f'<text x="{x+18}" y="{yy-2}" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">{n}</text>'
-                     f'<text x="{x+48}" y="{yy}" font-size="28" fill="{C["ink"]}">{_esc(p["name"])}</text>')
+                     f'<text x="{x+48}" y="{yy}" font-size="{min(28, (colw - 70) / max(1, sum(1.0 if ord(ch) > 255 else 0.6 for ch in p["name"]))):.0f}" fill="{C["ink"]}">{_esc(p["name"])}</text>')
             if p.get("tier") in ("hang", "top"):
                 tx = x + 48 + sum(28 * (1.0 if ord(c) > 255 else 0.6) for c in p["name"]) + 12
                 o.append(f'<rect x="{tx:.0f}" y="{yy-26}" width="{24*len(TIER[p["tier"]])+20}" height="34" rx="8" fill="{col}" fill-opacity="0.14"/>'

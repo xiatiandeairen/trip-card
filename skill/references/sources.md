@@ -6,6 +6,7 @@
 | 真实测评（英文） | agent-reach：`reddit search`、`youtube subtitle` | 网页搜索 Reddit 帖子和 TripAdvisor 论坛 | 同上 |
 | 机票 | 国际往返：航司官网逐个组合查含税总价（`official`），被人机验证挡住时请用户在自己的 Chrome 里过验证；国内航班：内置浏览器打开 Google Flights（`platform`），用 `q=One way flights from X to Y on YYYY-MM-DD` 的链接；点开航班看 Booking options 比官网和第三方 | 航司官网 | 价格、航班时间、查询日期 |
 | 酒店 | 内置浏览器打开 Google Hotels，手动选入住和退房日期（链接参数不生效） | 酒店平台 | 每晚价、评分和点评数、查询日期 |
+| 余票和涨价迹象 | 同一航班把人数从 2 改成 9 再搜，单价跳高说明最便宜那一档不足 9 座；票价档缺失或只剩贵档说明便宜档卖完；同一价格两次查询的差值记进 `price_history` | Trip.com 等平台的"仅剩 X 张"标签 | 写进 `window.options[].seats` 或对话；"按 9 人搜"是业内常用判断，未必适用所有航司，写结论时注明 |
 | ⓪ 候选地机票 | 同"机票"，每个候选地查建议日期和前后各一天的往返价 | 航司官网 | 每人往返价、查询日期；日期微调建议写明差价 |
 | ⓪ 当季天气、签证 | 气象站点的月均值；目的地官方签证页 | 近一年攻略 | 来源和日期 |
 | 餐厅 | agent-reach：小红书、大众点评类内容；Google 地图评分和点评数 | 网页搜索 Reddit、TripAdvisor | 同真实测评 |

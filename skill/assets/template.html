@@ -124,16 +124,20 @@ const MAPS = T._maps||{route:null,city:{},share:{},png:{}};
 const route = cities.filter(c=>c.order!=null).sort((a,b)=>a.order-b.order);
 const GRADE = {official:"官方实价",platform:"平台实价",listing:"挂单价 / 估计"};
 const short = n => String(n||"").split(" ")[0];
+const DEC = {keep:"留",cut:"删",tbd:"待定"};
 
 function pages(){
   const ps=[];
+  // 总览常驻第一页：逐日时间线 + 景点去留清单 + 同类对比，用户随时能看到全局
+  if(days.length||places.some(p=>p.decision)) ps.push({id:"overview",n:"",name:"全程总览",render:renderOverviewAll});
   if(cands.length||decOf("pick").length) ps.push({id:"pick",n:"⓪",name:"选目的地",render:renderPick});
-  if(cities.length||decOf("gate").length||decOf("route").length) ps.push({id:"route",n:"①",name:"线路速览",render:renderRoute});
-  if(route.length||decOf("skeleton").length) ps.push({id:"skeleton",n:"②",name:"路线骨架",render:renderSkeleton});
-  route.forEach((c,i)=>ps.push({id:"city-"+c.id,n:"③",name:short(c.name),render:r=>renderCityPage(r,c)}));
-  if(stays.length||decOf("stays").length) ps.push({id:"stays",n:"④",name:"住宿比价",render:renderStays});
-  if(T.budget||decOf("budget").length) ps.push({id:"budget",n:"⑤",name:"预算避坑",render:renderBudget});
-  if(days.length||decOf("final").length) ps.push({id:"final",n:"⑥",name:"最终日程",render:renderFinal});
+  if(T.window||decOf("window").length) ps.push({id:"window",n:"①",name:"定窗口",render:renderWindow});
+  if(cities.length||decOf("gate").length||decOf("route").length) ps.push({id:"route",n:"②",name:"线路速览",render:renderRoute});
+  if(route.length||decOf("skeleton").length) ps.push({id:"skeleton",n:"③",name:"路线骨架",render:renderSkeleton});
+  route.forEach((c,i)=>ps.push({id:"city-"+c.id,n:"④",name:short(c.name),render:r=>renderCityPage(r,c)}));
+  if(stays.length||decOf("stays").length) ps.push({id:"stays",n:"⑤",name:"住宿比价",render:renderStays});
+  if(T.budget||decOf("budget").length) ps.push({id:"budget",n:"⑥",name:"预算避坑",render:renderBudget});
+  if(days.length||decOf("final").length) ps.push({id:"final",n:"⑦",name:"最终日程",render:renderFinal});
   return ps;
 }
 const visible = pages;
@@ -249,9 +253,29 @@ function renderRoute(root){
   if(box) mountMap(root.querySelector("#m-ov"),{box,crop:!!(GEO&&GEO.bbox),label:"线路速览地图",markers:cities.filter(hasXY).map(c=>({id:c.id,lat:c.lat,lon:c.lon,tier:c.tier,label:c.name,big:c.order!=null})),route:route.filter(hasXY).map(c=>[c.lon,c.lat]),onPick:picker(root.querySelector("#d-ov"))});
   root.querySelector("#cl").innerHTML=[...route,...cities.filter(c=>c.order==null)].map(c=>`<div class="box"><div class="chips">${tierChip(c.tier)}<span class="chip ${c.order!=null?"sel":""}">${c.order!=null?"第 "+c.order+" 站":"本次不去"}</span>${c.days?`<span class="chip">${esc(c.days)}</span>`:""}</div><h3>${esc(c.name)}</h3><div>${esc(c.what||"")}</div><div class="src">${esc(c.review||"")}</div>${sourcesHtml(c.sources)}</div>`).join("");
 }
+function renderOverviewAll(root){
+  const order=[...days].sort((a,b)=>a.n-b.n);
+  const legs=transport.filter(x=>x.selected&&(x.kind==="international"||x.kind==="intercity"));
+  let h=`<div class="box"><h3>城市顺序</h3><div>${route.map(c=>`${esc(short(c.name))}${c.nights?`（${c.nights} 晚）`:""}`).join(" → ")||"未定"}</div>${legs.length?`<div class="src">${legs.map(x=>`${esc(x.date||"")} ${esc(x.depart||"")} ${esc(x.from)} → ${esc(x.to)}（${esc(x.mode||"")}）`).join("；")}</div>`:""}</div>`;
+  if(order.length) h+=`<div class="box"><h3>逐日时间线</h3><div class="scroll"><table><thead><tr><th>日期</th><th>在哪</th><th>安排</th><th>住</th></tr></thead><tbody>${order.map(d=>`<tr><td><b>D${d.n}</b><div class="src">${esc(d.date||"")}</div>${d.tbd?'<span class="badge">草稿</span>':""}</td><td>${esc(C[d.city]?short(C[d.city].name):"")}</td><td>${esc(d.title||"")}<div class="src">${(d.stops||[]).map(s=>(s.time||s.slot?esc(s.time||s.slot)+" ":"")+esc(P[s.place]?P[s.place].name:s.place)).join(" → ")}</div></td><td>${esc(stayName(d.stay))}</td></tr>`).join("")}</tbody></table></div></div>`;
+  const col=k=>{const xs=places.filter(p=>p.decision===k);return `<div class="box"><h3>${DEC[k]}（${xs.length}）</h3>${xs.map(p=>`<div><b>${esc(p.name)}</b>${p.on_way?' <span class="chip">顺路</span>':""} <span class="src">${esc(C[p.city]?short(C[p.city].name):"")}${p.decision_reason?" · "+esc(p.decision_reason):""}</span></div>`).join("")||'<div class="src">无</div>'}</div>`;};
+  if(places.some(p=>p.decision)) h+=`<h3>景点去留</h3><div class="grid">${col("keep")}${col("tbd")}${col("cut")}</div>`;
+  const groups={}; places.filter(p=>p.group).forEach(p=>(groups[p.group]=groups[p.group]||[]).push(p));
+  for(const [g,xs] of Object.entries(groups)){ if(xs.length<3) continue;
+    h+=`<div class="box"><h3>同类对比：${esc(g)}</h3><div class="scroll"><table><thead><tr><th>名字</th><th>在哪</th><th>看什么</th><th>和同类比</th><th>档位</th><th>去留</th></tr></thead><tbody>${xs.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.name_en?`<div class="src">${esc(p.name_en)}</div>`:""}</td><td>${esc(C[p.city]?short(C[p.city].name):"")}</td><td>${esc(p.see||"")}</td><td>${esc(p.vs||"")}</td><td>${tierChip(p.tier)}</td><td>${p.decision?DEC[p.decision]:""}</td></tr>`).join("")}</tbody></table></div></div>`;}
+  root.innerHTML=h;
+}
+function renderWindow(root){
+  const w=T.window||{};
+  let h=askBlock("window");
+  if(w.holiday||w.leave) h+=`<div class="box"><h3>假期日历</h3><dl>${[["假期",w.holiday],["要请的假",w.leave],["说明",w.note]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl></div>`;
+  const os=w.options||[];
+  if(os.length) h+=`<div class="box"><h3>机票组合</h3><div class="scroll"><table><thead><tr><th>组合</th><th>总价</th><th>在当地</th><th>请假</th><th>余票 / 涨价</th><th></th></tr></thead><tbody>${os.map(o=>`<tr><td><b>${esc(o.label)}</b><div class="src">${esc(o.out||"")}${o.back?" / "+esc(o.back):""}</div></td><td>${esc(o.total||"")}${o.grade?`<div><span class="grade ${o.grade}">${GRADE[o.grade]}</span></div>`:""}${o.checked?`<div class="src">查于 ${esc(o.checked)}</div>`:""}</td><td>${esc(o.nights||"")}</td><td>${esc(o.leave||"")}</td><td class="src">${esc(o.seats||"")}</td><td>${o.chosen?'<span class="chip sel">已选</span>':""}</td></tr>${o.note?`<tr><td colspan="6" class="src">${esc(o.note)}</td></tr>`:""}`).join("")}</tbody></table></div></div>`;
+  root.innerHTML=h||'<div class="box">还没有内容。</div>';
+}
 function transportTable(list){
   if(!list.length) return "";
-  return `<div class="box"><div class="scroll"><table><thead><tr><th>航段</th><th>方式</th><th>时间</th><th>价格</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.from)} → ${esc(x.to)}</b>${x.date?`<div class="src">${esc(x.date)}</div>`:""}</td><td>${esc(x.mode||"")}<div class="src">${esc(x.carrier||"")}</div></td><td>${esc(x.depart||"")}${x.arrive?" → "+esc(x.arrive):""}</td><td>${(x.estimated||x.price_grade==="listing")&&!/约|待查/.test(x.price||"")?"约 ":""}${esc(x.price||"")}${x.price_grade?`<div><span class="grade ${x.price_grade}">${GRADE[x.price_grade]}</span></div>`:""}</td><td>${x.selected?'<span class="chip sel">已选</span>':'<span class="chip">候选</span>'}</td></tr><tr><td colspan="5">${x.note?`<span class="src">${esc(x.note)}</span> `:""}${sourcesHtml(x.sources)}</td></tr>`).join("")}</tbody></table></div></div>`;
+  return `<div class="box"><div class="scroll"><table><thead><tr><th>航段</th><th>方式</th><th>时间</th><th>价格</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.from)} → ${esc(x.to)}</b>${x.date?`<div class="src">${esc(x.date)}</div>`:""}</td><td>${esc(x.mode||"")}<div class="src">${esc(x.carrier||"")}</div></td><td>${esc(x.depart||"")}${x.arrive?" → "+esc(x.arrive):""}</td><td>${(x.estimated||x.price_grade==="listing")&&!/约|待查/.test(x.price||"")?"约 ":""}${esc(x.price||"")}${x.price_grade?`<div><span class="grade ${x.price_grade}">${GRADE[x.price_grade]}</span></div>`:""}${x.checked?`<div class="src">查于 ${esc(x.checked)}</div>`:""}${(x.price_history||[]).length?`<div class="src">变动：${x.price_history.map(h=>esc(h.at)+" "+esc(h.price)).join(" → ")}</div>`:""}</td><td>${x.selected?'<span class="chip sel">已选</span>':'<span class="chip">候选</span>'}</td></tr><tr><td colspan="5">${x.note?`<span class="src">${esc(x.note)}</span> `:""}${sourcesHtml(x.sources)}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
 function renderSkeleton(root){
   const legs=transport.filter(x=>x.kind==="international"||x.kind==="intercity");
@@ -272,7 +296,7 @@ function renderCityPage(root,c){
   if(miss.length) h+=`<div class="banner"><b>没读到：</b>${miss.map(esc).join("、")}。登录后可补读。</div>`;
   for(const t of TIER_ORDER){
     const xs=ps.filter(p=>(p.tier||"none")===t&&p.type!=="机场"&&p.type!=="车站"); if(!xs.length) continue;
-    h+=`<div class="box"><div class="chips">${tierChip(t)}<span class="src">${xs.length} 个</span></div>${xs.map(p=>`<div><button class="pick" type="button" data-id="${p.id}">${esc(p.name)}</button>${p.type?` <span class="src">· ${esc(p.type)}</span>`:""}${p.far?' <span class="src">· 城外一日游</span>':""}<div class="src">${esc(p.review||"")}</div>${sourcesHtml(p.sources)}</div>`).join("")}</div>`;
+    h+=`<div class="box"><div class="chips">${tierChip(t)}<span class="src">${xs.length} 个</span></div>${xs.map(p=>`<div><button class="pick" type="button" data-id="${p.id}">${esc(p.name)}</button>${p.type?` <span class="src">· ${esc(p.type)}</span>`:""}${p.far?' <span class="src">· 城外一日游</span>':""}${p.decision?` <span class="chip">${DEC[p.decision]}</span>`:""}${p.on_way?' <span class="chip">顺路</span>':""}${p.name_en?`<div class="src">${esc(p.name_en)}</div>`:""}${p.see?`<div>看什么：${esc(p.see)}</div>`:""}${p.vs?`<div>和同类比：${esc(p.vs)}</div>`:""}<div class="src">${esc(p.review||"")}</div>${sourcesHtml(p.sources)}</div>`).join("")}</div>`;
   }
   if(ds.length) h+=`<h3>日程${ds.some(d=>d.tbd)?"（草稿）":""}</h3>`+ds.map(d=>`<div class="box"><b>D${d.n} · ${esc(d.title||"")}</b> <span class="src">${esc(d.date||"")}</span><div class="src">${(d.stops||[]).map(s=>(s.time||s.slot?esc(s.time||s.slot)+" ":"")+esc(P[s.place]?P[s.place].name:s.place)).join(" → ")}</div></div>`).join("");
   if(MAPS.share[c.id]) h+=`<div class="box"><h3>分享图</h3><div class="share"><img class="img" src="${MAPS.share[c.id]}" alt="${esc(c.name)}分享图"><div class="src">只画已定的日程和住宿，不含价格和订单信息，可以直接发社媒。${MAPS.png[c.id]?`<div>PNG（1080×1440）在行程目录的 ${esc(MAPS.png[c.id])}，对话里也会直接发给你。</div>`:""}</div></div></div>`;
@@ -347,7 +371,7 @@ function init(){
   document.getElementById("title").textContent=tr.name||"行程";
   document.getElementById("meta").textContent=[tr.dates,tr.travelers,tr.origin&&("从"+tr.origin+"出发"),tr.budget_tier].filter(Boolean).join(" · ");
   const tabs=document.getElementById("tabs");
-  for(const c of visible()){const b=document.createElement("button");b.className="tab";b.type="button";b.setAttribute("role","tab");b.dataset.card=c.id;b.textContent=`${c.n} ${c.name}`;b.onclick=()=>{try{history.replaceState(null,"","#"+c.id);}catch(e){} show(c.id);};tabs.appendChild(b);}
+  for(const c of visible()){const b=document.createElement("button");b.className="tab";b.type="button";b.setAttribute("role","tab");b.dataset.card=c.id;b.textContent=(c.n?c.n+" ":"")+c.name;b.onclick=()=>{try{history.replaceState(null,"","#"+c.id);}catch(e){} show(c.id);};tabs.appendChild(b);}
   const ge=document.getElementById("gaps");
   ge.innerHTML=gapsList.length?`<details class="gaps"><summary>离"照着订、照着走"还差 ${gapsList.length} 项</summary><ul>${gapsList.map(g=>`<li><b>${esc(g.kind)}</b>：${esc(g.text)}</li>`).join("")}</ul></details>`:`<div class="gaps ok">计划已完整：没有待定、待查、未订的项。</div>`;
   document.getElementById("foot").textContent=`数据截至 ${T.updated||"—"}。标“约”的为估算；出处见各条目。地图数据：Natural Earth（公共领域）、© OpenStreetMap contributors；包车线为直线示意，准确位置以 Google 地图为准。`;

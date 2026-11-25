@@ -19,14 +19,16 @@ NE_FILES = {"land": "ne_10m_land", "countries": "ne_50m_admin_0_countries", "riv
 INLINE_LIMIT = 100_000  # 超过就拆成 geo.json，随网页一起发布
 
 TIERS = {"hang", "top", "good", "npc", "la", "none"}
-# 阶段：选目的地 → 出行门槛 → 线路速览 → 骨架（顺序、晚数、城市间交通）→ 逐城（city，带 city 字段）→ 住宿 → 预算 → 最终
-STAGES = {"pick", "gate", "route", "skeleton", "city", "stays", "budget", "final"}
+# 阶段：选目的地 → 出行门槛 → 定窗口（假期和国际机票）→ 线路速览 → 骨架（顺序、晚数、城市间交通）→ 逐城（city，带 city 字段）→ 住宿 → 预算 → 最终
+STAGES = {"pick", "gate", "window", "route", "skeleton", "city", "stays", "budget", "final"}
+PLACE_DECISIONS = {"keep": "留", "cut": "删", "tbd": "待定"}
 TRANSPORT_KINDS = {"international", "intercity", "local", "excursion"}
 PRICE_GRADES = {"official", "platform", "listing"}       # 官方实价 / 平台实价 / 挂单起价或估计
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 # 开工信息：缺了就进完整度清单，不挡生成（⓪ 阶段目的地还没定）
 INTAKE = {"dates": "日期", "travelers": "人数", "origin": "出发地", "budget_tier": "预算档",
-          "passport": "证件和居留身份", "return_by": "最晚哪天几点回到、次日是否上班"}
+          "passport": "证件和居留身份", "return_by": "最晚哪天几点回到、次日是否上班",
+          "style": "旅行风格（度假还是打卡、要不要海边或水上活动、体力强度）"}
 TODO_KINDS = {"订票", "出发前"}
 UNPRICED = ("待查", "")
 SOURCE_STATUS = {"ok", "未读到"}
@@ -94,6 +96,8 @@ def validate(t):
         need(pl.get("tier", "none") in TIERS, p + ".tier", f"只能是 {sorted(TIERS)}，实际是 {pl.get('tier')!r}")
         if pl.get("city") is not None:
             need(pl["city"] in city_ids, p + ".city", f"{pl['city']!r} 不存在于 cities")
+        if pl.get("decision") is not None:
+            need(pl["decision"] in PLACE_DECISIONS, p + ".decision", f"只能是 {sorted(PLACE_DECISIONS)}")
         if not check_coord(pl, p, False) and pl.get("type") != "体验":
             warns.append(f"{p} ({pl['name']}) 缺坐标，将列入“不在地图上”")
         check_sources(pl.get("sources", []), p + ".sources")
@@ -116,6 +120,8 @@ def validate(t):
                     need(x.get("city") in city_ids, p + ".city", "local 和 excursion 要写所属城市")
                 if k == "excursion":
                     need(x.get("place") in place_ids, p + ".place", f"{x.get('place')!r} 不存在于 places")
+                for j, v in enumerate(x.get("via", [])):
+                    need(v in place_ids, f"{p}.via[{j}]", f"{v!r} 不存在于 places")
                 if x.get("price_grade") is not None:
                     need(x["price_grade"] in PRICE_GRADES, p + ".price_grade", f"只能是 {sorted(PRICE_GRADES)}")
             check_sources(x.get("sources", []), p + ".sources")
@@ -164,6 +170,38 @@ def validate(t):
     return warns
 
 
+def _hm(s):
+    """取字符串里第一个 HH:MM，换成分钟；没有时返回 None。"""
+    import re
+    m = re.search(r"(\d{1,2}):(\d{2})", str(s or ""))
+    return int(m.group(1)) * 60 + int(m.group(2)) if m else None
+
+
+def conflicts(t):
+    """数据前后矛盾：选中的城市间交通 vs 当天日程。返回提示文字列表。"""
+    out = []
+    P = {p["id"]: p for p in t.get("places", [])}
+    for x in t.get("transport", []):
+        if not (x.get("selected") and x.get("kind") in ("intercity", "excursion")):
+            continue
+        day = next((d for d in t.get("days", []) if d.get("date") and d["date"] == x.get("date")), None)
+        if not day:
+            continue
+        here = x.get("from_city") or x.get("city")
+        dep = _hm(x.get("depart"))
+        stops = [s for s in day.get("stops", []) if P.get(s["place"], {}).get("city") == here
+                 and P.get(s["place"], {}).get("type") not in ("机场", "车站") and s["place"] not in x.get("via", [])
+                 and s["place"] != x.get("place")]
+        last = max((m for m in (_hm(s.get("time")) for s in stops) if m is not None), default=None)
+        if x.get("kind") == "intercity" and dep is not None and last is not None and dep < last:   # 一日游当天会回来，不比
+            out.append(f"{x.get('date')} {x.get('from')} → {x.get('to')} 写 {x.get('depart')} 出发，早于当天日程里 {here} 最后一站的时间")
+        names = {s["place"] for s in day.get("stops", [])}
+        for v in x.get("via", []):
+            if v not in names:
+                out.append(f"{x.get('date')} {x.get('from')} → {x.get('to')} 途经 {P[v]['name']}，当天日程里没有这一站")
+    return out
+
+
 def gaps(t):
     """完整度清单：计划要照着订、照着走，还差哪些。返回 [{kind, text}]，页面顶部和最终卡片都显示。"""
     out = []
@@ -186,6 +224,11 @@ def gaps(t):
             add("未排日程", c.get("name", c["id"]))
         if c["id"] not in chosen:
             add("未定住宿", c.get("name", c["id"]))
+    for p in t.get("places", []):
+        if p.get("decision") == "tbd":
+            add("待定景点", p["name"] + (f"（{p['decision_reason']}）" if p.get("decision_reason") else ""))
+    for c in conflicts(t) + t.get("_warn", []):
+        add("数据矛盾", c)
     for td in t.get("todo", []):
         if not td.get("done"):
             add(td["kind"], td["item"] + (f"（截止 {td['deadline']}）" if td.get("deadline") else ""))
@@ -370,6 +413,8 @@ def main():
     if not a.no_maps:
         try:
             maps = make_maps(trip, out.parent.resolve())
+            import citymap
+            trip["_warn"] = list(citymap.WARN)
         except Exception as e:                      # 地图下载失败不挡生成；页面只是少图
             print(f"警告：地图没生成（{e}），可稍后重跑；用 --no-maps 跳过")
     md = out.parent / "maps"

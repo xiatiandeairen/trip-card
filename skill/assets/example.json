@@ -12,7 +12,8 @@
     "pace": "适中，每天 2～3 站",
     "interests": "示例：古迹、街头小吃；不想排长队",
     "loyalty": "示例：IHG 约 6 万分；万豪无",
-    "booked": []
+    "booked": [],
+    "style": "示例：度假为主，想看一两个大景点；不下水；体力中等"
   },
   "publish": {
     "url": null,
@@ -30,6 +31,16 @@
       "choice": "伊斯坦布尔 5 天",
       "reason": "示例理由",
       "date": "示例日期"
+    },
+    {
+      "stage": "window",
+      "question": "哪天去、哪天回",
+      "options": [
+        "周六去，周日回",
+        "周五晚去，周日回"
+      ],
+      "recommend": "示例推荐：周六去，不用请假",
+      "choice": "周六去，周日回"
     },
     {
       "stage": "skeleton",
@@ -131,7 +142,13 @@
       "tier": "none",
       "what": "示例",
       "review": "示例（未调研）",
-      "sources": []
+      "sources": [],
+      "name_en": "Hagia Sophia",
+      "see": "示例：拜占庭穹顶和马赛克",
+      "vs": "示例：比蓝色清真寺年代早，更像博物馆",
+      "group": "示例：老城宗教建筑",
+      "decision": "keep",
+      "decision_reason": "示例：用户 示例日期 定"
     },
     {
       "id": "blue",
@@ -143,7 +160,12 @@
       "tier": "none",
       "what": "示例",
       "review": "示例（未调研）",
-      "sources": []
+      "sources": [],
+      "name_en": "Blue Mosque",
+      "see": "示例：蓝色瓷砖内饰",
+      "vs": "示例：仍在礼拜使用，要避开礼拜时间",
+      "group": "示例：老城宗教建筑",
+      "decision": "keep"
     },
     {
       "id": "galata",
@@ -155,7 +177,9 @@
       "tier": "none",
       "what": "示例",
       "review": "示例（未调研）",
-      "sources": []
+      "sources": [],
+      "decision": "tbd",
+      "decision_reason": "示例：看当天体力"
     },
     {
       "id": "karakoy",
@@ -199,7 +223,8 @@
           "platform": "航司官网",
           "date": "示例日期"
         }
-      ]
+      ],
+      "checked": "示例日期 21:00"
     },
     {
       "id": "ist_in",
@@ -270,5 +295,33 @@
       "where": "官方电子签网站",
       "done": false
     }
-  ]
+  ],
+  "window": {
+    "holiday": "示例：11/27（六）– 12/5（日）",
+    "leave": "示例：不请假",
+    "note": "示例：在当地 7 晚，在家闲 1 天",
+    "options": [
+      {
+        "label": "周六去，周日回",
+        "out": "11/27 09:00",
+        "back": "12/5 13:00",
+        "total": "示例：AED 2,200 / 2 人",
+        "grade": "official",
+        "checked": "示例日期 21:00",
+        "nights": "7 晚",
+        "leave": "不请假",
+        "seats": "示例：按 9 人搜单价不变",
+        "chosen": true
+      },
+      {
+        "label": "周五晚去，周日回",
+        "out": "11/26 20:00",
+        "back": "12/5 13:00",
+        "total": "示例：AED 2,600 / 2 人",
+        "grade": "official",
+        "nights": "8 晚",
+        "leave": "周五下午"
+      }
+    ]
+  }
 }

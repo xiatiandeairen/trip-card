@@ -15,6 +15,7 @@ TIER = {"hang": ("#D2421F", "夯"), "top": ("#D98A10", "顶级"), "good": ("#2E8
         "npc": ("#8A9592", "NPC"), "la": ("#7A4FA0", "拉完了"), "none": ("#4D7C8A", "未评")}
 TRANSPORT = {"机场", "车站", "码头", "交通"}
 SEL, ALT = "#0E7C7B", "#6B7F7C"
+WARN = []                                     # 出图时发现的数据矛盾，build.py 收进完整度清单
 
 
 def _merc(lat, lon, z):
@@ -45,7 +46,7 @@ def _textw(s, fs):
 
 def render(trip, city_id, cache):
     """返回 SVG 字符串；城市没有带坐标的地点或分区时返回 None。"""
-    from sharemap import base, C as PAL
+    from sharemap import base, in_sea, C as PAL
     city = next(c for c in trip.get("cities", []) if c["id"] == city_id)
     allp = [p for p in trip.get("places", []) if p.get("city") == city_id and "lat" in p and p.get("tier") != "la"]
     hubs = [p for p in allp if p.get("type") in TRANSPORT]
@@ -69,7 +70,10 @@ def render(trip, city_id, cache):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
          f'font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif">',
          f'<rect width="{W}" height="{H}" fill="{PAL["land"]}"/>']
-    base(o, X, Y, bbox, km, cache, (0, 0, W, H))
+    polys, islands = base(o, X, Y, bbox, km, cache, (0, 0, W, H))
+    for a in areas:                                       # 住宿区中心落在海里多半是坐标写错了
+        if in_sea(X(a["lat"], a["lon"]), Y(a["lat"], a["lon"]), polys, islands):
+            WARN.append(f"{city['name'].split(' ')[0]}：住宿区“{a['name']}”的中心点落在海里，坐标可能写错了")
 
     placed = [[0, 0, 160, 200]]                          # 已占用矩形，左上角留给图例
     over = lambda r: any(not (r[2] < q[0] or r[0] > q[2] or r[3] < q[1] or r[1] > q[3]) for q in placed)
