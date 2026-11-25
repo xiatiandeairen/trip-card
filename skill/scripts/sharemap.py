@@ -202,16 +202,16 @@ def render(trip, city_id, cache):
         return None
     city = next(c for c in trip["cities"] if c["id"] == city_id)
     P = {p["id"]: p for p in trip["places"]}
-    dd = [(f'D{d["n"]} · {d.get("date", "")} {d.get("title", "")}'.strip(),
-           [s["place"] for s in d["stops"] if P[s["place"]].get("type") not in ("机场", "车站") and "lat" in P[s["place"]]
-            and P[s["place"]].get("city") == city_id])             # 当天去了别的城市的站（如飞到阿斯旺后的集市）不拉进这张图
+    dd = [(f'D{d["n"]} · {d.get("date", "")[5:].replace("-", "/")} {d.get("title", "")}'.strip(),
+           [s["place"] for s in d["stops"] if s.get("place") in P and P[s["place"]].get("type") not in ("机场", "车站")
+            and "lat" in P[s["place"]] and P[s["place"]].get("city") == city_id])             # 当天去了别的城市的站（如飞到阿斯旺后的集市）不拉进这张图
           for d in days]
     dd = [x for x in dd if x[1]]
     stays = [(a["name"], "住 " + a["nights"] if a.get("nights") else "住") for a in city.get("areas", []) if a.get("selected")]
     if not stays:                                         # 住宿区还没定：草稿图先用推荐的区
         stays = [(a["name"], "推荐住") for a in city.get("areas", []) if a.get("recommend")]
-    draft = any(d.get("tbd") for d in days) or any(x.get("stage") == "city" and x.get("city") == city_id and x.get("choice") is None
-                                                  for x in trip.get("decisions", []))
+    draft = any(d.get("tbd") for d in days) or any(x.get("city") == city_id and x.get("status") == "open"
+                                                  for x in trip.get("issues", []))
     return _render(trip, city_id, dd, stays, cache, draft)
 
 

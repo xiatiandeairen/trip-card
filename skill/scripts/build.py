@@ -1,37 +1,37 @@
 #!/usr/bin/env python3
-"""trip-card 生成脚本：校验 trip.json → 算完整度清单 → 出地图 → 截取 Natural Earth 底图 → 注入模板 → trip.html。
+"""trip-card 生成脚本：读档案和 trip.json → 校验 → 推算（钱、截止、计数、完整度）→ 出地图 → 写生成物 → 行程目录自动提交。
 
-用法: build.py <行程目录或 trip.json> [--out 输出文件] [--stage 发布目录] [--no-maps]
+用法: build.py [行程目录] [--no-maps] [--no-commit] [--now ISO时间]
+  不给行程目录时用 $XDG_STATE_HOME/trip-card/current 记着的当前行程；给了就把它记成当前行程。
   校验失败时打印出错字段路径、退出码 1，不写任何文件。
-  地图写到行程目录的 maps/：route.svg（全程路线）、city-<城市>.svg（决策版）、share-<城市>.svg/.png（分享版）。
-  --stage：把 trip.html、geo.json、maps/ 复制到发布目录（Artifact 工具只能读工作目录和 scratchpad）。
-  底图和地图数据首次使用时下载到 $XDG_CACHE_HOME/trip-card/（默认 ~/.cache/trip-card/），之后只读缓存。
+  生成物写到 $XDG_CACHE_HOME/trip-card/out/<行程目录名>/：board-data.json、maps/。
+  行程目录是本地 git 仓库（没有就初始化，docs/ 不入库），每次成功生成后提交一次。
 只用 Python 标准库；分享版 PNG 需要本机装有 Chrome，没有时只出 SVG。
 """
-import json, sys, os, argparse, shutil, subprocess, urllib.request
+import json, sys, os, re, argparse, subprocess
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TEMPLATE = HERE.parent / "assets" / "template.html"
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")) / "trip-card"
-NE_BASE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
-NE_FILES = {"land": "ne_10m_land", "countries": "ne_50m_admin_0_countries", "rivers": "ne_10m_rivers_lake_centerlines"}
-INLINE_LIMIT = 100_000  # 超过就拆成 geo.json，随网页一起发布
+sys.path.insert(0, str(HERE))
+from paths import CACHE, profile_path, state_dir  # noqa: E402
 
+SCHEMA = 3
 TIERS = {"hang", "top", "good", "npc", "la", "none"}
-# 阶段：选目的地 → 出行门槛 → 定窗口（假期和国际机票）→ 线路速览 → 骨架（顺序、晚数、城市间交通）→ 逐城（city，带 city 字段）→ 住宿 → 预算 → 最终
-STAGES = {"pick", "gate", "window", "route", "skeleton", "city", "stays", "budget", "final"}
-PLACE_DECISIONS = {"keep": "留", "cut": "删", "tbd": "待定"}
+PLACE_DECISIONS = {"keep", "cut", "tbd"}
 TRANSPORT_KINDS = {"international", "intercity", "local", "excursion"}
 PRICE_GRADES = {"official", "platform", "listing"}       # 官方实价 / 平台实价 / 挂单起价或估计
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-# 开工信息：缺了就进完整度清单，不挡生成（⓪ 阶段目的地还没定）
-INTAKE = {"dates": "日期", "travelers": "人数", "origin": "出发地", "budget_tier": "预算档",
-          "passport": "证件和居留身份", "return_by": "最晚哪天几点回到、次日是否上班",
-          "style": "旅行风格（度假还是打卡、要不要海边或水上活动、体力强度）"}
-TODO_KINDS = {"订票", "出发前"}
-UNPRICED = ("待查", "")
+ISSUE_STATUS = {"open": "待定", "decided": "已定", "superseded": "已被取代"}
+OPTION_VERDICTS = {"chosen", "backup", "cut", "open"}
+BOOKING_STATUS = {"booked": "已订", "todo": "待订", "local": "当地订", "site": "现场买", "day": "当天定"}
+BOOKING_KINDS = {"flight", "stay", "tour", "car", "bus", "train", "ticket", "table", "other"}
+PAY_METHODS = {"paid": "已付", "auto": "待扣", "venue": "到店付", "points": "积分", "none": "免费"}
+TICKET_STATUS = {"booked", "included", "site", "free", "todo"}
+PROFILE_FIELDS = {"home": "常用出发地", "currency": "本币", "passport": "护照国籍和居留", "stay_rule": "住宿原则", "style": "默认旅行风格"}
+TRIP_FIELDS = {"start": "出发日期", "end": "回到日期", "travelers": "人数", "return_by": "最晚哪天几点回到"}
+STALE = timedelta(hours=48)
 SOURCE_STATUS = {"ok", "未读到"}
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
 class Invalid(Exception):
@@ -43,19 +43,27 @@ def need(cond, path, msg):
         raise Invalid(f"{path}: {msg}")
 
 
+def ts(s, path):
+    """带时区的 ISO 时间；截止和扣款时间都要写时区，否则倒计时会差几个小时。"""
+    need(isinstance(s, str), path, "应为 ISO 时间字符串，如 2026-11-27T04:00+02:00")
+    try:
+        d = datetime.fromisoformat(s)
+    except ValueError:
+        raise Invalid(f"{path}: 不是 ISO 时间：{s!r}")
+    need(d.tzinfo is not None, path, f"要带时区，如 {s}+02:00")
+    return d
+
+
 def check_sources(lst, path):
     need(isinstance(lst, list), path, "应为列表")
     for i, s in enumerate(lst):
         p = f"{path}[{i}]"
-        need(isinstance(s, dict), p, "应为对象")
-        need(s.get("platform"), p + ".platform", "缺少平台")
-        st = s.get("status", "ok")
-        need(st in SOURCE_STATUS, p + ".status", f"只能是 {sorted(SOURCE_STATUS)}，实际是 {st!r}")
+        need(isinstance(s, dict) and s.get("platform"), p + ".platform", "缺少平台")
+        need(s.get("status", "ok") in SOURCE_STATUS, p + ".status", f"只能是 {sorted(SOURCE_STATUS)}")
 
 
 def check_coord(obj, path, required):
-    has = "lat" in obj or "lon" in obj
-    if not has:
+    if "lat" not in obj and "lon" not in obj:
         need(not required, path, "缺少 lat/lon")
         return False
     lat, lon = obj.get("lat"), obj.get("lon")
@@ -64,34 +72,44 @@ def check_coord(obj, path, required):
     return True
 
 
+def check_money(m, path, fx):
+    need(isinstance(m, dict), path, "应为 {amount 或 lo/hi, currency}")
+    need(m.get("currency") in fx, path + ".currency", f"{m.get('currency')!r} 不在 trip.fx.rates 里")
+    has = isinstance(m.get("amount"), (int, float)) or isinstance(m.get("lo"), (int, float))
+    need(has, path, "缺少 amount，或区间 lo/hi")
+
+
+def ids_of(lst, path):
+    seen = set()
+    for i, x in enumerate(lst):
+        need(isinstance(x, dict) and x.get("id") and x["id"] not in seen, f"{path}[{i}].id", f"缺少或重复：{x.get('id')!r}")
+        seen.add(x["id"])
+    return seen
+
+
 def validate(t):
     """返回警告列表；有错误时抛 Invalid（带字段路径）。"""
     warns = []
     need(isinstance(t, dict), "trip.json", "顶层应为对象")
-    need(t.get("schema") == 2, "schema", f"只支持版本 2，实际是 {t.get('schema')!r}")
+    need(t.get("schema") == SCHEMA, "schema", f"只支持版本 {SCHEMA}，实际是 {t.get('schema')!r}")
     trip = t.get("trip")
     need(isinstance(trip, dict) and trip.get("name"), "trip.name", "缺少行程名称")
+    fx = (trip.get("fx") or {}).get("rates") or {}
+    need(isinstance(fx, dict) and fx, "trip.fx.rates", "缺少汇率表：{币种: 每 1 单位本币换多少}")
 
-    cities = t.get("cities", [])
-    city_ids = set()
-    for i, c in enumerate(cities):
+    city_ids = ids_of(t.get("cities", []), "cities")
+    for i, c in enumerate(t.get("cities", [])):
         p = f"cities[{i}]"
-        need(c.get("id") and c["id"] not in city_ids, p + ".id", f"缺少或重复：{c.get('id')!r}")
-        city_ids.add(c["id"])
         need(c.get("name"), p + ".name", "缺少名称")
         need(c.get("tier", "none") in TIERS, p + ".tier", f"只能是 {sorted(TIERS)}")
         check_coord(c, p, False)
-        if c.get("order") is not None:
-            need(isinstance(c["order"], int), p + ".order", "应为整数（第几站）")
         for j, a in enumerate(c.get("areas", [])):
             check_coord(a, f"{p}.areas[{j}]", True)
         check_sources(c.get("sources", []), p + ".sources")
 
-    place_ids = set()
+    place_ids = ids_of(t.get("places", []), "places")
     for i, pl in enumerate(t.get("places", [])):
         p = f"places[{i}]"
-        need(pl.get("id") and pl["id"] not in place_ids, p + ".id", f"缺少或重复：{pl.get('id')!r}")
-        place_ids.add(pl["id"])
         need(pl.get("name"), p + ".name", "缺少名称")
         need(pl.get("tier", "none") in TIERS, p + ".tier", f"只能是 {sorted(TIERS)}，实际是 {pl.get('tier')!r}")
         if pl.get("city") is not None:
@@ -99,139 +117,249 @@ def validate(t):
         if pl.get("decision") is not None:
             need(pl["decision"] in PLACE_DECISIONS, p + ".decision", f"只能是 {sorted(PLACE_DECISIONS)}")
         if not check_coord(pl, p, False) and pl.get("type") != "体验":
-            warns.append(f"{p} ({pl['name']}) 缺坐标，将列入“不在地图上”")
+            warns.append(f"{p} ({pl['name']}) 缺坐标，地图上不画")
         check_sources(pl.get("sources", []), p + ".sources")
 
-    for key in ("transport", "stays"):
-        ids = set()
-        for i, x in enumerate(t.get(key, [])):
-            p = f"{key}[{i}]"
-            need(x.get("id") and x["id"] not in ids, p + ".id", f"缺少或重复：{x.get('id')!r}")
-            ids.add(x["id"])
-            if x.get("city") is not None:
-                need(x["city"] in city_ids, p + ".city", f"{x['city']!r} 不存在于 cities")
-            if key == "transport":
-                k = x.get("kind")
-                need(k in TRANSPORT_KINDS, p + ".kind", f"只能是 {sorted(TRANSPORT_KINDS)}，实际是 {k!r}")
-                if k == "intercity":
-                    for f in ("from_city", "to_city"):
-                        need(x.get(f) in city_ids, f"{p}.{f}", f"{x.get(f)!r} 不存在于 cities")
-                if k in ("local", "excursion"):
-                    need(x.get("city") in city_ids, p + ".city", "local 和 excursion 要写所属城市")
-                if k == "excursion":
-                    need(x.get("place") in place_ids, p + ".place", f"{x.get('place')!r} 不存在于 places")
-                for j, v in enumerate(x.get("via", [])):
-                    need(v in place_ids, f"{p}.via[{j}]", f"{v!r} 不存在于 places")
-                if x.get("price_grade") is not None:
-                    need(x["price_grade"] in PRICE_GRADES, p + ".price_grade", f"只能是 {sorted(PRICE_GRADES)}")
-            check_sources(x.get("sources", []), p + ".sources")
+    tr_ids = ids_of(t.get("transport", []), "transport")
+    for i, x in enumerate(t.get("transport", [])):
+        p = f"transport[{i}]"
+        k = x.get("kind")
+        need(k in TRANSPORT_KINDS, p + ".kind", f"只能是 {sorted(TRANSPORT_KINDS)}，实际是 {k!r}")
+        if k == "intercity":
+            for f in ("from_city", "to_city"):
+                need(x.get(f) in city_ids, f"{p}.{f}", f"{x.get(f)!r} 不存在于 cities")
+        if k in ("local", "excursion"):
+            need(x.get("city") in city_ids, p + ".city", "local 和 excursion 要写所属城市")
+        if k == "excursion":
+            need(x.get("place") in place_ids, p + ".place", f"{x.get('place')!r} 不存在于 places")
+        for j, v in enumerate(x.get("via", [])):
+            need(v in place_ids, f"{p}.via[{j}]", f"{v!r} 不存在于 places")
+        if x.get("price_grade") is not None:
+            need(x["price_grade"] in PRICE_GRADES, p + ".price_grade", f"只能是 {sorted(PRICE_GRADES)}")
+        if x.get("checked"):
+            ts(x["checked"], p + ".checked")
+        check_sources(x.get("sources", []), p + ".sources")
+
+    stay_ids = ids_of(t.get("stays", []), "stays")
+    for i, s in enumerate(t.get("stays", [])):
+        if s.get("city") is not None:
+            need(s["city"] in city_ids, f"stays[{i}].city", f"{s['city']!r} 不存在于 cities")
+
+    bk_ids = ids_of(t.get("bookings", []), "bookings")
+    refs = tr_ids | stay_ids | place_ids
+    for i, b in enumerate(t.get("bookings", [])):
+        p = f"bookings[{i}]"
+        need(b.get("name"), p + ".name", "缺少名称")
+        need(b.get("kind") in BOOKING_KINDS, p + ".kind", f"只能是 {sorted(BOOKING_KINDS)}，实际是 {b.get('kind')!r}")
+        st = b.get("status")
+        need(st in BOOKING_STATUS, p + ".status", f"只能是 {sorted(BOOKING_STATUS)}，实际是 {st!r}")
+        if b.get("ref") is not None:
+            need(b["ref"] in refs, p + ".ref", f"{b['ref']!r} 不存在于 transport、stays 或 places")
+        pay = b.get("pay")
+        if pay is not None:
+            need(pay.get("method") in PAY_METHODS, p + ".pay.method", f"只能是 {sorted(PAY_METHODS)}")
+            if pay["method"] not in ("points", "none"):
+                check_money(pay, p + ".pay", fx)
+            if pay["method"] == "auto":
+                ts(pay.get("charge_on"), p + ".pay.charge_on")
+        if b.get("ref_price") is not None:
+            check_money(b["ref_price"], p + ".ref_price", fx)
+        if b.get("free_cancel_until"):
+            ts(b["free_cancel_until"], p + ".free_cancel_until")
+        if b.get("book_by"):
+            ts(b["book_by"].get("at"), p + ".book_by.at")
+        if b.get("action"):
+            need(b["action"].get("text"), p + ".action.text", "缺少要用户做的事")
+            if b["action"].get("due"):
+                ts(b["action"]["due"], p + ".action.due")
+        if st == "booked":
+            need(b.get("cancel"), p + ".cancel", "已订的要写退改：免费取消截止、罚金或不可退")
+        if st == "todo":
+            need(b.get("book_by"), p + ".book_by", "待订的要写最晚订的时间和依据")
+        if b.get("checked"):
+            ts(b["checked"], p + ".checked")
+
+    issue_ids = ids_of(t.get("issues", []), "issues")
+    for i, s in enumerate(t.get("issues", [])):
+        p = f"issues[{i}]"
+        need(s.get("title"), p + ".title", "缺少标题")
+        need(s.get("status") in ISSUE_STATUS, p + ".status", f"只能是 {sorted(ISSUE_STATUS)}，实际是 {s.get('status')!r}")
+        if s.get("city") is not None:
+            need(s["city"] in city_ids, p + ".city", f"{s['city']!r} 不存在于 cities")
+        for j, o in enumerate(s.get("options", [])):
+            need(o.get("name"), f"{p}.options[{j}].name", "缺少方案名")
+            need(o.get("verdict", "open") in OPTION_VERDICTS, f"{p}.options[{j}].verdict", f"只能是 {sorted(OPTION_VERDICTS)}")
+            if o.get("verdict") == "cut":
+                need(o.get("why"), f"{p}.options[{j}].why", "划掉的方案要写原因")
+        if s["status"] == "decided":
+            need(s.get("conclusion"), p + ".conclusion", "已定的议题要写结论")
+        if s["status"] == "superseded":
+            need(s.get("superseded_by") in issue_ids, p + ".superseded_by", "已被取代的议题要指向新议题")
+        for j, b in enumerate(s.get("bookings", [])):
+            need(b in bk_ids, f"{p}.bookings[{j}]", f"{b!r} 不存在于 bookings")
+        check_sources(s.get("sources", []), p + ".sources")
 
     for i, d in enumerate(t.get("days", [])):
         p = f"days[{i}]"
         need(isinstance(d.get("n"), int), p + ".n", "缺少天序号")
+        need(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d.get("date", ""))), p + ".date", "应为 YYYY-MM-DD")
         if d.get("city") is not None:
             need(d["city"] in city_ids, p + ".city", f"{d['city']!r} 不存在于 cities")
+        if d.get("stay") is not None:
+            need(d["stay"] in bk_ids, p + ".stay", f"{d['stay']!r} 不存在于 bookings")
         for j, s in enumerate(d.get("stops", [])):
             sp = f"{p}.stops[{j}]"
-            need(s.get("place") in place_ids, sp + ".place", f"{s.get('place')!r} 不存在于 places")
-        st = d.get("stay")
-        if isinstance(st, str) and st.startswith("@"):
-            need(st[1:] in city_ids, p + ".stay", f"{st!r} 引用的城市不存在于 cities")
-        elif st is not None:
-            need(isinstance(st, str), p + ".stay", "应为 stays 的 id、\"@城市id\" 或文字")
-
-    pick = t.get("pick")
-    if pick is not None:
-        need(isinstance(pick, dict), "pick", "应为对象")
-        ids = set()
-        for i, c in enumerate(pick.get("candidates", [])):
-            p = f"pick.candidates[{i}]"
-            need(c.get("id") and c["id"] not in ids, p + ".id", f"缺少或重复：{c.get('id')!r}")
-            ids.add(c["id"])
-            need(c.get("name"), p + ".name", "缺少名称")
-            check_coord(c, p, False)
-            check_sources(c.get("sources", []), p + ".sources")
+            need(s.get("place") in place_ids or s.get("name"), sp, "要写 place（places 的 id）或 name")
+            if s.get("booking") is not None:
+                need(s["booking"] in bk_ids, sp + ".booking", f"{s['booking']!r} 不存在于 bookings")
+            tk = s.get("ticket")
+            if tk is not None:
+                need(tk.get("status") in TICKET_STATUS, sp + ".ticket.status", f"只能是 {sorted(TICKET_STATUS)}")
+                if tk.get("price"):
+                    check_money(tk["price"], sp + ".ticket.price", fx)
+            go = s.get("go")
+            if go is not None and go.get("price"):
+                check_money(go["price"], sp + ".go.price", fx)
 
     for i, td in enumerate(t.get("todo", [])):
         p = f"todo[{i}]"
         need(td.get("item"), p + ".item", "缺少事项")
-        need(td.get("kind") in TODO_KINDS, p + ".kind", f"只能是 {sorted(TODO_KINDS)}，实际是 {td.get('kind')!r}")
-        ref = td.get("ref")
-        if ref is not None:
-            refs = {x.get("id") for k in ("transport", "stays") for x in t.get(k, [])}
-            need(ref in refs, p + ".ref", f"{ref!r} 不存在于 transport 或 stays")
-
-    for i, dc in enumerate(t.get("decisions", [])):
-        p = f"decisions[{i}]"
-        need(dc.get("stage") in STAGES, p + ".stage", f"只能是 {sorted(STAGES)}，实际是 {dc.get('stage')!r}")
-        if dc["stage"] == "city":
-            need(dc.get("city") in city_ids, p + ".city", "逐城阶段的决定要写所属城市")
-        need(dc.get("question"), p + ".question", "缺少问题")
+        if td.get("due"):
+            ts(td["due"], p + ".due")
     return warns
 
 
+# ---------- 推算 ----------
+def to_base(m, rates):
+    """{amount 或 lo/hi, currency} → (lo, hi) 本币。rates: 每 1 单位本币换多少该币种。"""
+    r = rates[m["currency"]]
+    lo = m.get("amount", m.get("lo"))
+    hi = m.get("amount", m.get("hi", lo))
+    return lo / r, hi / r
+
+
+def money(t):
+    rates = t["trip"]["fx"]["rates"]
+    tot = {k: [0.0, 0.0] for k in ("paid", "auto", "venue", "unbooked")}
+    parts = {k: [] for k in tot}
+    points = []
+    for b in t.get("bookings", []):
+        pay = b.get("pay") or {}
+        m = pay.get("method")
+        if b["status"] == "booked" and m in ("paid", "auto", "venue"):
+            lo, hi = to_base(pay, rates)
+            tot[m][0] += lo; tot[m][1] += hi
+            parts[m].append(b["name"])
+        elif b["status"] == "booked" and m == "points":
+            points.append(f"{b['name']}：{pay.get('points', '')}")
+        elif b["status"] in ("todo", "local", "site", "day") and b.get("ref_price"):
+            lo, hi = to_base(b["ref_price"], rates)
+            tot["unbooked"][0] += lo; tot["unbooked"][1] += hi
+            parts["unbooked"].append(b["name"])
+    total = [sum(v[0] for v in tot.values()), sum(v[1] for v in tot.values())]
+    return {"base": t["trip"]["fx"].get("base", "AED"), "total": total, **{k: {"range": v, "items": parts[k]} for k, v in tot.items()},
+            "points": points}
+
+
+def deadlines(t, now):
+    out = []
+    def add(at, text, kind, ref=None):
+        d = datetime.fromisoformat(at)
+        if d > now:
+            out.append({"at": at, "text": text, "kind": kind, "ref": ref, "hours": round((d - now).total_seconds() / 3600, 1)})
+    for b in t.get("bookings", []):
+        if b["status"] == "booked" and b.get("free_cancel_until"):
+            add(b["free_cancel_until"], f"{b['name']} 免费取消截止", "cancel", b["id"])
+        pay = b.get("pay") or {}
+        if b["status"] == "booked" and pay.get("method") == "auto":
+            add(pay["charge_on"], f"{b['name']} 自动扣 {pay['currency']} {pay.get('amount', '')}", "charge", b["id"])
+        if b.get("action") and b["action"].get("due") and not b["action"].get("done"):
+            add(b["action"]["due"], b["action"]["text"], "action", b["id"])
+        if b["status"] == "todo" and b.get("book_by"):
+            add(b["book_by"]["at"], f"订 {b['name']}", "book", b["id"])
+    for td in t.get("todo", []):
+        if td.get("due") and not td.get("done"):
+            add(td["due"], td["item"], "todo")
+    return sorted(out, key=lambda x: x["at"])
+
+
+def counts(t):
+    B = t.get("bookings", [])
+    return {"booked": sum(b["status"] == "booked" for b in B),
+            "act": sum(b["status"] == "todo" for b in B) + sum(1 for b in B if b.get("action") and not b["action"].get("done"))
+                   + sum(s["status"] == "open" for s in t.get("issues", [])),
+            "local": sum(b["status"] in ("local", "site", "day") for b in B),
+            "issues": len(t.get("issues", []))}
+
+
 def _hm(s):
-    """取字符串里第一个 HH:MM，换成分钟；没有时返回 None。"""
-    import re
     m = re.search(r"(\d{1,2}):(\d{2})", str(s or ""))
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
 
 def conflicts(t):
-    """数据前后矛盾：选中的城市间交通 vs 当天日程。返回提示文字列表。"""
+    """选中的城市间交通早于当天在出发城市的最后一站；transport.via 的途经点不在当天日程里。"""
     out = []
     P = {p["id"]: p for p in t.get("places", [])}
     for x in t.get("transport", []):
-        if not (x.get("selected") and x.get("kind") in ("intercity", "excursion")):
+        if not (x.get("selected") and x.get("kind") == "intercity"):
             continue
-        day = next((d for d in t.get("days", []) if d.get("date") and d["date"] == x.get("date")), None)
+        day = next((d for d in t.get("days", []) if d["date"] == x.get("date")), None)
         if not day:
             continue
-        here = x.get("from_city") or x.get("city")
-        dep = _hm(x.get("depart"))
-        stops = [s for s in day.get("stops", []) if P.get(s["place"], {}).get("city") == here
-                 and P.get(s["place"], {}).get("type") not in ("机场", "车站") and s["place"] not in x.get("via", [])
-                 and s["place"] != x.get("place")]
-        last = max((m for m in (_hm(s.get("time")) for s in stops) if m is not None), default=None)
-        if x.get("kind") == "intercity" and dep is not None and last is not None and dep < last:   # 一日游当天会回来，不比
-            out.append(f"{x.get('date')} {x.get('from')} → {x.get('to')} 写 {x.get('depart')} 出发，早于当天日程里 {here} 最后一站的时间")
-        names = {s["place"] for s in day.get("stops", [])}
+        here, dep = x.get("from_city"), _hm(x.get("depart"))
+        last = max((m for s in day.get("stops", []) if P.get(s.get("place"), {}).get("city") == here
+                    and P.get(s.get("place"), {}).get("type") not in ("机场", "车站") and s.get("place") not in x.get("via", [])
+                    for m in [_hm(s.get("time"))] if m is not None), default=None)
+        if dep is not None and last is not None and dep < last:
+            out.append(f"{x['date']} {x.get('from')} → {x.get('to')} {x.get('depart')} 出发，早于当天在出发城市的最后一站")
+        names = {s.get("place") for s in day.get("stops", [])}
         for v in x.get("via", []):
             if v not in names:
-                out.append(f"{x.get('date')} {x.get('from')} → {x.get('to')} 途经 {P[v]['name']}，当天日程里没有这一站")
+                out.append(f"{x['date']} {x.get('from')} → {x.get('to')} 途经 {P[v]['name']}，当天日程里没有这一站")
     return out
 
 
-def gaps(t):
-    """完整度清单：计划要照着订、照着走，还差哪些。返回 [{kind, text}]，页面顶部和最终卡片都显示。"""
+def gaps(t, profile, now):
+    """完整度清单：每项要么已订，要么当地订且有备选，才算清零。返回 [{kind, text}]。"""
     out = []
     add = lambda kind, text: out.append({"kind": kind, "text": text})
-    trip = t.get("trip", {})
-    for k, label in INTAKE.items():
-        if not trip.get(k):
+    for k, label in PROFILE_FIELDS.items():
+        if not profile.get(k):
+            add("个人档案", f"缺{label}")
+    for k, label in TRIP_FIELDS.items():
+        if not t["trip"].get(k):
             add("开工信息", f"缺{label}")
-    cname = {c["id"]: c["name"].split(" ")[0] for c in t.get("cities", [])}
-    for d in t.get("decisions", []):
-        if d.get("choice") is None:
-            add("待定", (f"{cname[d['city']]}：" if d.get("city") in cname else "") + d.get("question", ""))
-    for x in t.get("transport", []):
-        if x.get("selected") and str(x.get("price", "")).strip() in UNPRICED:
-            add("待查价", f"{x.get('from')} → {x.get('to')}" + (f"（{x['date']}）" if x.get("date") else ""))
-    chosen = {s.get("city") for s in t.get("stays", []) if s.get("selected")}
-    planned = {d.get("city") for d in t.get("days", []) if d.get("stops") and not d.get("tbd")}
-    for c in sorted((c for c in t.get("cities", []) if c.get("order") is not None), key=lambda c: c["order"]):
-        if c["id"] not in planned:
-            add("未排日程", c.get("name", c["id"]))
-        if c["id"] not in chosen:
-            add("未定住宿", c.get("name", c["id"]))
-    for p in t.get("places", []):
-        if p.get("decision") == "tbd":
-            add("待定景点", p["name"] + (f"（{p['decision_reason']}）" if p.get("decision_reason") else ""))
+    for s in t.get("issues", []):
+        if s["status"] == "open":
+            add("待定", s["title"])
+        for o in s.get("opinions", []):
+            if o.get("needs_user") and not o.get("resolved"):
+                add("待你拍板", f"{s['title']}：{o.get('who', '')}的意见")
+    for b in t.get("bookings", []):
+        if b["status"] == "todo":
+            add("待订", b["name"] + f"（最晚 {b['book_by']['at'][:16].replace('T', ' ')}）")
+        if b["status"] == "local":
+            miss = [lab for k, lab in (("where", "在哪订"), ("ref_price", "参考价"), ("book_by", "最晚何时"), ("fallback", "备选")) if not b.get(k)]
+            if miss:
+                add("当地订缺信息", f"{b['name']}：缺{'、'.join(miss)}")
+        if b.get("action") and not b["action"].get("done"):
+            add("要你办", b["action"]["text"])
+    for x in list(t.get("transport", [])) + list(t.get("bookings", [])):
+        if x.get("price_grade") == "platform" and x.get("checked") and now - datetime.fromisoformat(x["checked"]) > STALE:
+            add("待复核", f"{x.get('name') or (x.get('from', '') + ' → ' + x.get('to', ''))}：平台价已超过 48 小时")
+        if x.get("selected") and str(x.get("price", "")).strip() in ("", "待查"):
+            add("待查价", f"{x.get('from')} → {x.get('to')}")
+    for d in t.get("days", []):
+        if not d.get("stops") or d.get("tbd"):
+            add("未排日程", f"{d['date']}")
+        if not d.get("stay") and not d.get("last"):
+            add("未定住宿", f"{d['date']}")
     for c in conflicts(t) + t.get("_warn", []):
         add("数据矛盾", c)
     for td in t.get("todo", []):
         if not td.get("done"):
-            add(td["kind"], td["item"] + (f"（截止 {td['deadline']}）" if td.get("deadline") else ""))
+            add("出发前", td["item"])
     miss = set()
     def scan(o):
         if isinstance(o, dict):
@@ -239,123 +367,42 @@ def gaps(t):
                 if isinstance(s, dict) and s.get("status") == "未读到":
                     miss.add(s.get("platform"))
             for v in o.values():
-                if isinstance(v, (list, dict)): scan(v)
+                if isinstance(v, (list, dict)):
+                    scan(v)
         elif isinstance(o, list):
-            for v in o: scan(v)
+            for v in o:
+                scan(v)
     scan(t)
     for m in sorted(x for x in miss if x):
         add("未读到", m)
     return out
 
 
-# ---------- 底图 ----------
-def ne_load(name):
-    CACHE.mkdir(parents=True, exist_ok=True)
-    f = CACHE / f"{NE_FILES[name]}.geojson"
-    if f.exists():
-        return json.loads(f.read_text()), "cache"
-    url = NE_BASE + NE_FILES[name] + ".geojson"
-    with urllib.request.urlopen(url, timeout=120) as r:
-        data = r.read()
-    f.write_bytes(data)
-    return json.loads(data), "download"
-
-
-def clip_ring(ring, b):
-    x0, y0, x1, y1 = b
-    def step(pts, inside, inter):
-        out = []
-        for i in range(len(pts)):
-            p, q = pts[i - 1], pts[i]
-            if inside(q):
-                if not inside(p):
-                    out.append(inter(p, q))
-                out.append(q)
-            elif inside(p):
-                out.append(inter(p, q))
-        return out
-    def ix(p, q, x):
-        t = (x - p[0]) / (q[0] - p[0]); return [x, p[1] + t * (q[1] - p[1])]
-    def iy(p, q, y):
-        t = (y - p[1]) / (q[1] - p[1]); return [p[0] + t * (q[0] - p[0]), y]
-    pts = ring
-    for inside, inter in ((lambda p: p[0] >= x0, lambda p, q: ix(p, q, x0)),
-                          (lambda p: p[0] <= x1, lambda p, q: ix(p, q, x1)),
-                          (lambda p: p[1] >= y0, lambda p, q: iy(p, q, y0)),
-                          (lambda p: p[1] <= y1, lambda p, q: iy(p, q, y1))):
-        if not pts:
-            break
-        pts = step(pts, inside, inter)
-    return pts
-
-
-def clip_line(line, b):
-    x0, y0, x1, y1 = b
-    segs, cur = [], []
-    for p in line:
-        if x0 <= p[0] <= x1 and y0 <= p[1] <= y1:
-            cur.append(p)
-        else:
-            if len(cur) > 1:
-                segs.append(cur)
-            cur = []
-    if len(cur) > 1:
-        segs.append(cur)
-    return segs
-
-
-def r3(pts):
-    return [[round(x, 3), round(y, 3)] for x, y in pts]
-
-
-def geometry(b):
-    out, mode = {"land": [], "borders": [], "rivers": []}, set()
-    for name in ("land", "countries", "rivers"):
-        data, how = ne_load(name)
-        mode.add(how)
-        for f in data["features"]:
-            g = f.get("geometry")
-            if not g:
+def issue_turns(tripdir):
+    """issues/<议题>.jsonl：每行一轮 {at, who, text, files?}。返回 {议题 id: [轮次]}。"""
+    out = {}
+    d = tripdir / "issues"
+    for f in sorted(d.glob("*.jsonl")) if d.exists() else []:
+        rows = []
+        for n, line in enumerate(f.read_text().splitlines(), 1):
+            if not line.strip():
                 continue
-            t, cs = g["type"], g["coordinates"]
-            if t == "Polygon":
-                cs, t = [cs], "MultiPolygon"
-            if t == "LineString":
-                cs, t = [cs], "MultiLineString"
-            if t == "MultiPolygon":
-                for poly in cs:
-                    if name == "land":
-                        r = clip_ring(poly[0], b)
-                        if len(r) > 2:
-                            out["land"].append(r3(r))
-                    else:  # 国界画轮廓线
-                        for s in clip_line(poly[0], b):
-                            out["borders"].append(r3(s))
-            else:
-                for line in cs:
-                    for s in clip_line(line, b):
-                        out["rivers"].append(r3(s))
-    return out, mode
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError as e:
+                raise Invalid(f"issues/{f.name} 第 {n} 行：JSON 格式错误（{e.msg}）")
+            need(r.get("who") and r.get("text"), f"issues/{f.name} 第 {n} 行", "要有 who 和 text")
+            rows.append(r)
+        out[f.stem] = rows
+    return out
 
 
-def bbox_of(t):
-    pts = [(p["lon"], p["lat"]) for p in t.get("places", []) if "lat" in p]
-    pts += [(c["lon"], c["lat"]) for c in t.get("cities", []) if "lat" in c]
-    if not pts:  # 还在 ⓪：底图按候选地截取；目的地定了以后只按目的地截取
-        pts = [(c["lon"], c["lat"]) for c in (t.get("pick") or {}).get("candidates", []) if "lat" in c]
-    if not pts:
-        return None
-    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-    pad = max(1.0, 0.15 * max(max(xs) - min(xs), max(ys) - min(ys)))
-    return [min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad]
-
-
+# ---------- 地图 ----------
 def make_maps(t, outdir):
-    """出全程路线图、每个城市的决策版和分享版地图，返回 {route, city:{id:路径}, share:{id:路径}}（相对 outdir）。"""
-    sys.path.insert(0, str(HERE))
+    """全程路线图、每个城市的决策版和分享版地图，返回 {route, city:{id:路径}, share:{id:路径}, png:{id:路径}}（相对 outdir）。"""
     import citymap, routemap, sharemap
     d = outdir / "maps"
-    d.mkdir(exist_ok=True)
+    d.mkdir(parents=True, exist_ok=True)
     res = {"route": None, "city": {}, "share": {}, "png": {}}
     def put(name, svg):
         (d / name).write_text(svg)
@@ -370,7 +417,7 @@ def make_maps(t, outdir):
         svg = sharemap.render(t, c["id"], CACHE)
         if svg:
             res["share"][c["id"]] = put(f"share-{c['id']}.svg", svg)
-            if os.path.exists(CHROME):              # 分享版转 PNG：发社媒要图片，不要 SVG
+            if os.path.exists(CHROME):
                 html = d / f".share-{c['id']}.html"
                 html.write_text(f'<meta charset="utf-8"><body style="margin:0"><img src="share-{c["id"]}.svg" width="1080">')
                 png = d / f"share-{c['id']}.png"
@@ -382,75 +429,98 @@ def make_maps(t, outdir):
     return res
 
 
+def existing_maps(outdir):
+    res = {"route": None, "city": {}, "share": {}, "png": {}}
+    md = outdir / "maps"
+    for f in sorted(md.glob("*.*")) if md.exists() else []:
+        if f.name == "route.svg":
+            res["route"] = "maps/route.svg"
+        for pre, key in (("city-", "city"), ("share-", "share" if f.suffix == ".svg" else "png")):
+            if f.name.startswith(pre) and f.suffix in (".svg", ".png"):
+                res[key][f.stem[len(pre):]] = f"maps/{f.name}"
+    return res
+
+
+# ---------- git ----------
+def commit(tripdir, now):
+    """行程目录自动提交一次；没变化时不提交。返回短哈希或 None。"""
+    g = lambda *a: subprocess.run(["git", "-C", str(tripdir), *a], capture_output=True, text=True)
+    if not (tripdir / ".git").exists():
+        g("init", "-q")
+        (tripdir / ".gitignore").write_text("docs/\n.DS_Store\n")
+    g("add", "-A")
+    if not g("status", "--porcelain").stdout.strip():
+        return None
+    r = g("commit", "-q", "-m", f"chore: snapshot {now:%Y-%m-%d %H:%M}")
+    if r.returncode:
+        print(f"警告：行程目录提交失败（{r.stderr.strip()}）")
+        return None
+    return g("rev-parse", "--short", "HEAD").stdout.strip()
+
+
+def resolve_trip(arg):
+    cur = state_dir() / "current"
+    if arg:
+        p = Path(arg).expanduser().resolve()
+        tripdir = p.parent if p.name == "trip.json" else p
+        cur.parent.mkdir(parents=True, exist_ok=True)
+        cur.write_text(str(tripdir) + "\n")
+        return tripdir
+    if cur.exists():
+        return Path(cur.read_text().strip())
+    raise SystemExit("没有给行程目录，也没有当前行程（$XDG_STATE_HOME/trip-card/current）")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("src")
-    ap.add_argument("--out")
-    ap.add_argument("--stage", help="把生成物复制到这个目录，供发布")
-    ap.add_argument("--no-maps", action="store_true", help="跳过城市地图（离线或只改文字时）")
+    ap.add_argument("trip", nargs="?")
+    ap.add_argument("--no-maps", action="store_true", help="跳过地图（离线或只改文字时），沿用上次的图")
+    ap.add_argument("--no-commit", action="store_true", help="不提交行程目录（测试样本用）")
+    ap.add_argument("--now", help="当前时间，ISO 带时区（测试用；默认取系统时间）")
     a = ap.parse_args()
-    src = Path(a.src)
-    tj = src / "trip.json" if src.is_dir() else src
+    tripdir = resolve_trip(a.trip)
+    now = datetime.fromisoformat(a.now) if a.now else datetime.now(timezone.utc)
     try:
-        trip = json.loads(tj.read_text())
+        trip = json.loads((tripdir / "trip.json").read_text())
     except json.JSONDecodeError as e:
         print(f"trip.json: JSON 格式错误，第 {e.lineno} 行第 {e.colno} 列：{e.msg}", file=sys.stderr)
         return 1
+    pf = profile_path()
+    profile = json.loads(pf.read_text()) if pf.exists() else {}
     try:
         warns = validate(trip)
+        turns = issue_turns(tripdir)
     except Invalid as e:
-        print(f"trip.json 校验失败 → {e}", file=sys.stderr)
+        print(f"校验失败 → {e}", file=sys.stderr)
         return 1
     for w in warns:
         print("警告：" + w)
 
-    b = bbox_of(trip)
-    geo, mode = (geometry(b) if b else ({"land": [], "borders": [], "rivers": []}, {"none"}))
-    payload = {"bbox": b, **geo}
-    geo_s = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
-    out = Path(a.out) if a.out else tj.parent / "trip.html"
-    maps = {"route": None, "city": {}, "share": {}, "png": {}}
+    outdir = CACHE / "out" / tripdir.name
+    outdir.mkdir(parents=True, exist_ok=True)
     if not a.no_maps:
         try:
-            maps = make_maps(trip, out.parent.resolve())
+            make_maps(trip, outdir)
             import citymap
             trip["_warn"] = list(citymap.WARN)
-        except Exception as e:                      # 地图下载失败不挡生成；页面只是少图
+        except Exception as e:                      # 地图下载失败不挡生成
             print(f"警告：地图没生成（{e}），可稍后重跑；用 --no-maps 跳过")
-    md = out.parent / "maps"
-    if md.exists():                                 # --no-maps 或部分失败：沿用上次生成的图
-        maps["route"] = maps["route"] or ("maps/route.svg" if (md / "route.svg").exists() else None)
-        for f in sorted(md.glob("*.*")):
-            for pre, key in (("city-", "city"), ("share-", "share" if f.suffix == ".svg" else "png")):
-                if f.name.startswith(pre) and f.suffix in (".svg", ".png"):
-                    maps[key].setdefault(f.stem[len(pre):], f"maps/{f.name}")
-    tpl = TEMPLATE.read_text()
-    gs = gaps(trip)
-    trip_s = json.dumps({**trip, "_gaps": gs, "_maps": maps}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    if len(geo_s) > INLINE_LIMIT:
-        (out.parent / "geo.json").write_text(geo_s)
-        geo_inline = "null"
-        print(f"底图 {len(geo_s)//1000}KB 超过 100KB，已写 geo.json，发布时要一起带上")
-    else:
-        geo_inline = geo_s
-    name = trip["trip"]["name"].replace("&", "&amp;").replace("<", "&lt;")
-    html = (tpl.replace("<title>行程卡片</title>", f"<title>{name}</title>", 1)
-               .replace("/*__TRIP__*/null", trip_s).replace("/*__GEO__*/null", geo_inline))
-    out.write_text(html)
-    print(f"已生成 {out}（底图 {len(geo_s)//1000}KB，来源：{'/'.join(sorted(mode))}）")
-    files = [m for m in [maps["route"], *maps["city"].values(), *maps["share"].values(), *maps["png"].values()] if m]
-    if files:
-        print("地图：" + "、".join(files))
-    if a.stage:
-        st = Path(a.stage)
-        st.mkdir(parents=True, exist_ok=True)
-        shutil.copy(out, st / "trip.html")
-        if (out.parent / "geo.json").exists() and geo_inline == "null":
-            shutil.copy(out.parent / "geo.json", st / "geo.json")
-        if (out.parent / "maps").exists():
-            shutil.copytree(out.parent / "maps", st / "maps", dirs_exist_ok=True)
-        pub = ["geo.json"] * (geo_inline == "null") + [f for f in files if f.endswith(".svg")]   # PNG 在对话里发，页面里不能下载
-        print(f"已复制到 {st}；发布时 files 带上：{', '.join(pub) or '无'}")
+    maps = existing_maps(outdir)
+    gs = gaps(trip, profile, now)
+    derived = {"now": now.isoformat(timespec="minutes"), "money": money(trip), "deadlines": deadlines(trip, now),
+               "counts": counts(trip), "gaps": gs, "maps": maps, "turns": turns,
+               "profile": {k: profile.get(k) for k in ("home", "currency")}}
+    (outdir / "board-data.json").write_text(json.dumps({**trip, "_": derived}, ensure_ascii=False, indent=1))
+    print(f"已生成 {outdir}/board-data.json")
+    m, c = derived["money"], derived["counts"]
+    print(f"计数：已订 {c['booked']} · 要处理 {c['act']} · 当地 {c['local']} · 讨论 {c['issues']}")
+    print(f"钱（{m['base']}）：合计 {m['total'][0]:,.0f}–{m['total'][1]:,.0f}；已付 {m['paid']['range'][0]:,.0f}；"
+          f"待扣 {m['auto']['range'][0]:,.0f}；到店付 {m['venue']['range'][0]:,.0f}；还没订 {m['unbooked']['range'][0]:,.0f}–{m['unbooked']['range'][1]:,.0f}")
+    for d in derived["deadlines"][:5]:
+        print(f"截止：{d['at']}（还剩 {d['hours']} 小时）{d['text']}")
+    h = None if a.no_commit else commit(tripdir, now)
+    if h:
+        print(f"行程目录已提交 {h}")
     if gs:
         print(f"完整度：还差 {len(gs)} 项")
         for g in gs:

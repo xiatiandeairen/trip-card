@@ -23,14 +23,14 @@ disable-model-invocation: true
 | 当前在做哪一趟、build 日志 | `$XDG_STATE_HOME/trip-card/`（`~/.local/state`） |
 | 地图底图、全部生成物（黑板页、实用图、社媒图） | `$XDG_CACHE_HOME/trip-card/`（`~/.cache`） |
 
-数据结构以 [assets/example.json](assets/example.json) 为准，`build.py` 校验失败时会指出字段路径。
+数据结构以 [assets/example.json](assets/example.json) 为准，个人档案以 [assets/profile.example.json](assets/profile.example.json) 为准；`build.py` 校验失败时会指出字段路径。
 
 ## 更新黑板
 
 每轮对话改了内容或决定，都按顺序做：
 
 1. 写回数据：改 `trip.json` 里受影响的字段；这轮属于某条议题时，往 `issues/<议题>.jsonl` 追加一条（时间、用户原话、回答摘要 2～3 句、这轮出的表或图的路径）。完成判据：这轮回答里出现的每个新方案、价格、结论都能在数据里找到。
-2. 运行 `python3 <本目录>/scripts/build.py <行程目录>`。完成判据：输出生成物路径、"完整度"清单和自动提交的 git 短哈希；校验失败时按提示改数据再跑。
+2. 运行 `python3 <本目录>/scripts/build.py <行程目录>`（省略目录时用当前行程）。完成判据：输出生成物路径、计数、钱、最近截止、"完整度"清单和自动提交的 git 短哈希；校验失败时按提示改数据再跑。地图数据首次下载较慢，只改文字时加 `--no-maps`。
 3. 只在三种情形发布：一条议题有了结论、有新方案进入比较、用户要看黑板。用 Artifact 工具发布生成的黑板页，`publish.url` 为空时新发布并把链接写回，不为空时带上它。完成判据：返回的链接等于 `publish.url`。
 
 ## 流程

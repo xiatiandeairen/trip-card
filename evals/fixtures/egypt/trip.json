@@ -1,0 +1,4139 @@
+{
+ "schema": 3,
+ "updated": "2027-11-23",
+ "trip": {
+  "name": "埃及 11 天（11/24–12/4）",
+  "start": "2027-11-24",
+  "end": "2027-12-04",
+  "travelers": 2,
+  "return_by": "2027-12-04T08:05+04:00 回到迪拜，次日休息",
+  "style": "度假为主，轻松；海边住度假酒店，顶多浮潜",
+  "fx": {
+   "base": "AED",
+   "rates": {
+    "AED": 1,
+    "EGP": 14.66,
+    "USD": 0.2723,
+    "EUR": 0.2475
+   },
+   "source": "埃及国家银行 1 USD = 53.84 EGP；USD/AED 联系汇率 3.6725",
+   "date": "2027-11-14"
+  }
+ },
+ "publish": {
+  "url": null
+ },
+ "issues": [
+  {
+   "id": "window",
+   "title": "去哪、哪天走",
+   "line": "plan",
+   "status": "decided",
+   "at": "2027-11-22T05:09+04:00",
+   "basis": [
+    "11/27–12/5 有假",
+    "往返官网含税总价"
+   ],
+   "conclusion": "周三 11/24 出发，12/4 凌晨回；阿联酋航空 往返",
+   "cost": "多请一天假",
+   "options": [
+    {
+     "name": "周三 11/24 出发",
+     "price": "AED 2,433",
+     "verdict": "chosen",
+     "note": "比周四便宜约 AED 300，多玩一天"
+    },
+    {
+     "name": "周四 11/25 出发",
+     "verdict": "cut",
+     "why": "贵约 AED 300，少玩一天"
+    }
+   ],
+   "affects": [
+    "2027-11-24",
+    "2027-12-04"
+   ],
+   "bookings": [
+    "b_aa"
+   ]
+  },
+  {
+   "id": "visa",
+   "title": "签证",
+   "line": "plan",
+   "status": "decided",
+   "at": "2027-11-21T12:24+04:00",
+   "conclusion": "落地签，每人 USD 30 现金",
+   "options": [
+    {
+     "name": "落地签",
+     "verdict": "chosen"
+    },
+    {
+     "name": "电子签",
+     "verdict": "cut",
+     "why": "价格一样，大多数人落地签"
+    }
+   ]
+  },
+  {
+   "id": "route",
+   "title": "游轮还是自由行",
+   "line": "plan",
+   "status": "decided",
+   "at": "2027-11-21T12:34+04:00",
+   "conclusion": "自由行 + 红海",
+   "options": [
+    {
+     "name": "自由行 + 红海",
+     "verdict": "chosen"
+    },
+    {
+     "name": "尼罗河游轮",
+     "verdict": "cut",
+     "why": "景点和时间固定"
+    }
+   ]
+  },
+  {
+   "id": "cai-split",
+   "title": "开罗两天怎么分",
+   "line": "plan",
+   "status": "decided",
+   "city": "cairo",
+   "at": "2027-11-21T14:17+04:00",
+   "conclusion": "一天金字塔区，一天市中心",
+   "options": [
+    {
+     "name": "萨卡拉 + 代赫舒尔",
+     "verdict": "cut",
+     "why": "要单独包车半天，开罗只有两个白天"
+    }
+   ],
+   "affects": [
+    "2027-11-25",
+    "2027-11-26"
+   ]
+  },
+  {
+   "id": "redsea",
+   "title": "海边住哪片",
+   "line": "plan",
+   "status": "decided",
+   "city": "hurghada",
+   "at": "2027-11-21T16:45+04:00",
+   "basis": [
+    "度假酒店、轻松、顶多浮潜"
+   ],
+   "conclusion": "赫尔格达",
+   "options": [
+    {
+     "name": "赫尔格达",
+     "verdict": "chosen"
+    },
+    {
+     "name": "埃尔古纳",
+     "verdict": "cut",
+     "why": "离出海码头和机场远"
+    },
+    {
+     "name": "索马湾",
+     "verdict": "cut",
+     "why": "离机场 41 km，进出要包车"
+    }
+   ]
+  },
+  {
+   "id": "cai1",
+   "title": "开罗第一晚住哪",
+   "line": "lock",
+   "status": "decided",
+   "city": "cairo",
+   "at": "2027-11-22T13:13+04:00",
+   "question": "11/24 晚上落地，金字塔边住哪家",
+   "basis": [
+    "干净第一",
+    "含早",
+    "能看到金字塔",
+    "点评 > 300 条、干净分 ≥ 9",
+    "阿布霍尔街第一、二排"
+   ],
+   "conclusion": "Pyramids Crypt：干净、含早、屋顶看金字塔，到店付，随时免费取消",
+   "options": [
+    {
+     "name": "Pyramids Crypt",
+     "price": "约 AED 116",
+     "verdict": "chosen",
+     "note": "干净分最高一档，屋顶能看金字塔"
+    },
+    {
+     "name": "Beyond Pyramids View",
+     "price": "AED 461",
+     "verdict": "backup",
+     "note": "9.1，景观房，约 370 米"
+    },
+    {
+     "name": "Soul Pyramids View",
+     "price": "AED 631",
+     "verdict": "backup",
+     "note": "9.0，全景，约 320 米"
+    },
+    {
+     "name": "Flower Pyramids Inn",
+     "price": "AED 110",
+     "verdict": "cut",
+     "why": "33 人说临街吵、整夜按喇叭"
+    },
+    {
+     "name": "Casa de Pyramids",
+     "verdict": "cut",
+     "why": "图钉放错，地址在金字塔花园区"
+    },
+    {
+     "name": "The Home Boutique",
+     "verdict": "cut",
+     "why": "实际离狮身人面像约 1.3 公里"
+    }
+   ],
+   "fixes": [
+    {
+     "at": "2027-11-22T12:31+04:00",
+     "text": "之前没核实位置就把 The Home Boutique 排第一，用坐标复查后改正"
+    }
+   ],
+   "affects": [
+    "2027-11-24"
+   ],
+   "bookings": [
+    "b_crypt"
+   ],
+   "sources": [
+    {
+     "platform": "Booking",
+     "title": "分项分和点评汇总",
+     "date": "2027-11-22"
+    },
+    {
+     "platform": "Google 地图",
+     "title": "坐标",
+     "date": "2027-11-22"
+    }
+   ]
+  },
+  {
+   "id": "asw-stay",
+   "title": "阿斯旺住哪",
+   "line": "lock",
+   "status": "decided",
+   "city": "aswan",
+   "at": "2027-11-23T13:09+04:00",
+   "conclusion": "暂定东岸 Woori Duri，待订",
+   "cost": "不可退，不含早",
+   "options": [
+    {
+     "name": "Woori Duri（东岸）",
+     "price": "AED 382 / 2 晚",
+     "verdict": "chosen"
+    },
+    {
+     "name": "Obelisk Nile Hotel（东岸）",
+     "price": "约 AED 1,076",
+     "verdict": "backup"
+    },
+    {
+     "name": "象岛民宿",
+     "verdict": "cut",
+     "why": "凌晨去阿布辛贝要坐船"
+    }
+   ],
+   "bookings": [
+    "b_woori"
+   ],
+   "affects": [
+    "2027-11-26",
+    "2027-11-27"
+   ]
+  },
+  {
+   "id": "cai-asw",
+   "title": "开罗 → 阿斯旺",
+   "line": "lock",
+   "status": "decided",
+   "at": "2027-11-22T16:24+04:00",
+   "conclusion": "Air Cairo 18:20",
+   "options": [
+    {
+     "name": "Air Cairo 18:20",
+     "verdict": "chosen",
+     "note": "能在开罗多玩半天"
+    },
+    {
+     "name": "Air Cairo 15:00",
+     "verdict": "cut",
+     "why": "太早，开罗老城玩不完"
+    }
+   ],
+   "bookings": [
+    "b_ac1"
+   ],
+   "affects": [
+    "2027-11-26"
+   ]
+  },
+  {
+   "id": "abs",
+   "title": "阿布辛贝怎么去",
+   "line": "lock",
+   "status": "decided",
+   "city": "aswan",
+   "at": "2027-11-22T17:55+04:00",
+   "conclusion": "GetYourGuide 拼团，含导游和门票",
+   "options": [
+    {
+     "name": "拼团",
+     "price": "AED 477",
+     "verdict": "chosen"
+    },
+    {
+     "name": "当地包车",
+     "price": "约 AED 435",
+     "verdict": "cut",
+     "why": "只便宜约 AED 40，没导游，凌晨叫车没保障"
+    },
+    {
+     "name": "公共大巴",
+     "price": "约 AED 140",
+     "verdict": "cut",
+     "why": "每天一班，当天来回走不通"
+    }
+   ],
+   "bookings": [
+    "b_abs"
+   ],
+   "affects": [
+    "2027-11-27"
+   ]
+  },
+  {
+   "id": "asw-lxr",
+   "title": "阿斯旺 → 卢克索怎么走",
+   "line": "plan",
+   "status": "decided",
+   "at": "2027-11-23T13:09+04:00",
+   "question": "11/28 从阿斯旺到卢克索，怎么走",
+   "basis": [
+    "省钱优先",
+    "顺路看埃德夫（康翁波可选）",
+    "不坐热气球",
+    "退款别吃汇率亏"
+   ],
+   "conclusion": "拼车，最晚 11/26 订；订不到就包车",
+   "cost": "拼车早上 7–8 点接，菲莱挪到 11/27 下午",
+   "options": [
+    {
+     "name": "拼车",
+     "price": "约 AED 290–550（估）",
+     "verdict": "chosen",
+     "note": "便宜；早上接"
+    },
+    {
+     "name": "包车（只接送）",
+     "price": "约 AED 669",
+     "verdict": "backup",
+     "note": "Booking 9.4 分，能停两座神庙"
+    },
+    {
+     "name": "4 天尼罗河游轮",
+     "price": "约 AED 4,100–4,300",
+     "verdict": "cut",
+     "why": "错过菲莱，热气球去不掉"
+    },
+    {
+     "name": "3 天简化游轮",
+     "price": "约 AED 4,334",
+     "verdict": "cut",
+     "why": "和 11/27 阿布辛贝团冲突"
+    },
+    {
+     "name": "火车",
+     "price": "约 USD 78",
+     "verdict": "cut",
+     "why": "看不了两座神庙"
+    },
+    {
+     "name": "码头现场砍价",
+     "verdict": "cut",
+     "why": "网上价格是 2019 年左右的，旺季没退路"
+    }
+   ],
+   "affects": [
+    "2027-11-27",
+    "2027-11-28"
+   ],
+   "bookings": [
+    "b_share"
+   ],
+   "sources": [
+    {
+     "platform": "Booking",
+     "title": "车单和拼团页",
+     "date": "2027-11-22"
+    },
+    {
+     "platform": "GetYourGuide",
+     "title": "游轮页",
+     "date": "2027-11-22"
+    },
+    {
+     "platform": "Tripadvisor",
+     "title": "现场登船讨论",
+     "date": "2027-11-23"
+    },
+    {
+     "platform": "Reddit",
+     "title": "r/travel 游轮帖",
+     "date": "2027-11-23"
+    }
+   ]
+  },
+  {
+   "id": "mar",
+   "title": "万豪积分和房晚券怎么用",
+   "line": "lock",
+   "status": "decided",
+   "at": "2027-11-23T11:48+04:00",
+   "question": "万豪积分和房晚券怎么用最值",
+   "basis": [
+    "每分换来的现金价越高越好",
+    "在酒店待得久的天住好的，出去玩的天住便宜含早的"
+   ],
+   "conclusion": "开罗万豪用房晚券；赫尔格达万豪 2 晚用积分；11/30 暂定 Lazur",
+   "options": [
+    {
+     "name": "开罗万豪 11/25",
+     "price": "1 券 + 4,000 分",
+     "verdict": "chosen",
+     "note": "每分约 1.4 美分"
+    },
+    {
+     "name": "赫尔格达万豪 12/1–12/3",
+     "price": "44,000 分",
+     "verdict": "chosen"
+    },
+    {
+     "name": "11/30 Lazur",
+     "price": "AED 153",
+     "verdict": "chosen",
+     "note": "取消扣 50%"
+    },
+    {
+     "name": "赫尔格达万豪 3 晚（原订）",
+     "verdict": "cut",
+     "why": "每分只值约 0.4 美分；11/30 主要在路上"
+    }
+   ],
+   "fixes": [
+    {
+     "at": "2027-11-23T10:56+04:00",
+     "text": "之前说赫尔格达那单没用券，是看错了，取消页显示退回了券"
+    },
+    {
+     "at": "2027-11-23T11:29+04:00",
+     "text": "50 晚权益没有房晚券，之前前后矛盾；查 The Points Guy 等资料后改正"
+    }
+   ],
+   "affects": [
+    "2027-11-25",
+    "2027-11-30",
+    "2027-12-01",
+    "2027-12-02"
+   ],
+   "bookings": [
+    "b_mar_cai",
+    "b_mar_hrg",
+    "b_lazur"
+   ],
+   "sources": [
+    {
+     "platform": "The Points Guy",
+     "title": "Marriott Choice Benefits",
+     "date": "2027-11-23"
+    }
+   ]
+  },
+  {
+   "id": "ret",
+   "title": "回程 23:10 赶不赶得上",
+   "line": "lock",
+   "status": "decided",
+   "at": "2027-11-23T13:03+04:00",
+   "basis": [
+    "想在红海多待半天"
+   ],
+   "conclusion": "SM47 23:10，只带登机箱，接受约 5% 的衔接风险",
+   "options": [
+    {
+     "name": "SM47 23:10",
+     "price": "EGP 7,797",
+     "verdict": "chosen",
+     "note": "近 20 班里 1 班晚到会误回程"
+    },
+    {
+     "name": "15:35 航班",
+     "verdict": "cut",
+     "why": "到开罗要等约 9 小时"
+    },
+    {
+     "name": "21:35 航班",
+     "price": "AED 888",
+     "verdict": "cut",
+     "why": "贵"
+    }
+   ],
+   "bookings": [
+    "b_ac2"
+   ],
+   "affects": [
+    "2027-12-03"
+   ]
+  },
+  {
+   "id": "kings",
+   "title": "帝王谷去不去",
+   "line": "plan",
+   "status": "open",
+   "city": "luxor",
+   "question": "11/29 上午去不去帝王谷",
+   "options": [
+    {
+     "name": "去",
+     "price": "EGP 1,500（两人）",
+     "verdict": "open"
+    },
+    {
+     "name": "不去",
+     "verdict": "open",
+     "note": "上午只看西岸三处，轻松很多"
+    }
+   ],
+   "affects": [
+    "2027-11-29"
+   ]
+  }
+ ],
+ "bookings": [
+  {
+   "id": "b_aa",
+   "kind": "flight",
+   "name": "阿联酋航空 往返",
+   "status": "booked",
+   "start": "2027-11-24",
+   "end": "2027-12-04",
+   "when": "11/24 18:30 → 20:45 · 12/4 02:55 → 08:05",
+   "platform": "阿联酋航空 官网",
+   "conf": "EXAMPLE-AA",
+   "voucher": "确认邮件；官网 Manage booking",
+   "pay": {
+    "method": "paid",
+    "amount": 2433.44,
+    "currency": "AED"
+   },
+   "cancel": "不退；改期每人 AED 200",
+   "includes": "每人 7kg 手提 + 3kg 小件 + 20kg 托运",
+   "price_grade": "official"
+  },
+  {
+   "id": "b_crypt",
+   "kind": "stay",
+   "name": "Pyramids Crypt",
+   "status": "booked",
+   "start": "2027-11-24",
+   "end": "2027-11-25",
+   "when": "11/24 – 11/25 · 1 晚 · 含早",
+   "platform": "Booking",
+   "conf": "EXAMPLE-BK1",
+   "voucher": "Booking App → 行程",
+   "pay": {
+    "method": "venue",
+    "amount": 30.43,
+    "currency": "USD"
+   },
+   "cancel": "随时免费取消（手续费 US$0）",
+   "conditions": "提前告诉酒店 22:30–23:00 到"
+  },
+  {
+   "id": "b_mar_cai",
+   "kind": "stay",
+   "name": "开罗万豪",
+   "status": "booked",
+   "start": "2027-11-25",
+   "end": "2027-11-26",
+   "when": "11/25 – 11/26 · 1 晚",
+   "platform": "万豪",
+   "conf": "EXAMPLE-MR1",
+   "voucher": "万豪 App → 行程",
+   "pay": {
+    "method": "points",
+    "points": "1 张房晚券 + 4,000 分"
+   },
+   "free_cancel_until": "2027-11-23T23:59+02:00",
+   "cancel": "已过免费取消（11/23 23:59 开罗时间）",
+   "includes": "金卡会员：M Club 酒廊、早餐",
+   "conditions": "套房升级申请等待结果"
+  },
+  {
+   "id": "b_ac1",
+   "kind": "flight",
+   "name": "Air Cairo 开罗 T3 → 阿斯旺",
+   "status": "booked",
+   "start": "2027-11-26",
+   "when": "11/26 18:20 → 19:40",
+   "platform": "Air Cairo 官网（埃及站）",
+   "conf": "EXAMPLE-AC1",
+   "voucher": "确认邮件；aircairo.com → My Booking（预订号 + 姓）",
+   "pay": {
+    "method": "paid",
+    "amount": 8373.4,
+    "currency": "EGP"
+   },
+   "cancel": "可退，每人扣 EGP 1,509；改签每人 EGP 808；未登机每人 USD 15",
+   "includes": "每人托运 23kg + 手提 7kg",
+   "ref": "cai_asw_ac1820",
+   "price_grade": "official"
+  },
+  {
+   "id": "b_woori",
+   "kind": "stay",
+   "name": "Woori Duri 公寓（阿斯旺东岸）",
+   "status": "todo",
+   "start": "2027-11-26",
+   "end": "2027-11-28",
+   "when": "11/26 – 11/28 · 2 晚",
+   "where": "Booking（收藏夹）",
+   "ref_price": {
+    "amount": 382,
+    "currency": "AED"
+   },
+   "book_by": {
+    "at": "2027-11-26T03:00+02:00",
+    "why": "订完要在 11/26 04:00 前回填阿布辛贝接人地点"
+   },
+   "conditions": "不可退，不含早",
+   "fallback": "Obelisk Nile Hotel：东岸河边，不用坐船，两晚约 AED 1,076",
+   "note": "等你和对象商量后再订"
+  },
+  {
+   "id": "b_abs",
+   "kind": "tour",
+   "name": "阿布辛贝拼团",
+   "status": "booked",
+   "start": "2027-11-27",
+   "when": "11/27 03:30 酒店接 · 约 14:00 回",
+   "platform": "GetYourGuide",
+   "conf": "EXAMPLE-GYG",
+   "voucher": "GetYourGuide App → 预订",
+   "pay": {
+    "method": "auto",
+    "amount": 477.44,
+    "currency": "AED",
+    "charge_on": "2027-11-24T23:59+02:00"
+   },
+   "free_cancel_until": "2027-11-26T04:00+02:00",
+   "cancel": "11/26 04:00 前免费取消",
+   "includes": "导游（不进神庙）、门票、往返车",
+   "action": {
+    "text": "在 GetYourGuide 订单里填阿斯旺接人地点（Woori Duri）",
+    "due": "2027-11-26T04:00+02:00"
+   },
+   "ref": "abs_bus",
+   "note": "扣款时刻订单页只写了日期，按当天结束算"
+  },
+  {
+   "id": "b_phar",
+   "kind": "stay",
+   "name": "Pharaohs Guest House（卢克索西岸）",
+   "status": "booked",
+   "start": "2027-11-28",
+   "end": "2027-11-30",
+   "when": "11/28 – 11/30 · 2 晚 · 含早",
+   "platform": "Booking",
+   "conf": "EXAMPLE-BK2",
+   "voucher": "Booking App → 行程",
+   "pay": {
+    "method": "auto",
+    "amount": 287.07,
+    "currency": "AED",
+    "charge_on": "2027-11-25T23:59+02:00"
+   },
+   "free_cancel_until": "2027-11-26T23:59+02:00",
+   "cancel": "11/26 23:59（卢克索时间）前免费取消，之后扣 AED 304",
+   "conditions": "22:00 以后入住加收 €10；入住 17:00–18:00",
+   "contact": "酒店 WhatsApp（见 Booking 消息）"
+  },
+  {
+   "id": "b_share",
+   "kind": "car",
+   "name": "阿斯旺 → 卢克索拼车",
+   "status": "todo",
+   "start": "2027-11-28",
+   "when": "11/28 早上 7–8 点接",
+   "where": "Booking 景点、GetYourGuide 拼团页",
+   "ref_price": {
+    "lo": 290,
+    "hi": 550,
+    "currency": "AED"
+   },
+   "book_by": {
+    "at": "2027-11-26T23:59+02:00",
+    "why": "很多团要求提前 24–48 小时下单"
+   },
+   "fallback": "包车只接送约 AED 669（Booking 9.4 分）",
+   "ref": "asw_lxr_shared",
+   "price_grade": "listing"
+  },
+  {
+   "id": "b_gobus",
+   "kind": "bus",
+   "name": "Go Bus 卢克索 → 赫尔格达",
+   "status": "todo",
+   "start": "2027-11-30",
+   "when": "11/30 09:30",
+   "where": "Go Bus 官网或 App",
+   "ref_price": {
+    "amount": 600,
+    "currency": "EGP"
+   },
+   "book_by": {
+    "at": "2027-11-28T23:59+02:00",
+    "why": "提前 1–2 天买就有座"
+   },
+   "ref": "lxr_gouna_bus",
+   "price_grade": "listing"
+  },
+  {
+   "id": "b_lazur",
+   "kind": "stay",
+   "name": "Lazur Sea & City（赫尔格达）",
+   "status": "todo",
+   "start": "2027-11-30",
+   "end": "2027-12-01",
+   "when": "11/30 · 1 晚 · 含早",
+   "where": "Booking",
+   "ref_price": {
+    "amount": 153,
+    "currency": "AED"
+   },
+   "book_by": {
+    "at": "2027-11-29T23:59+02:00",
+    "why": "取消扣 50%，行程确定再订"
+   },
+   "fallback": "Rivoli Suites：约 AED 189，可免费取消",
+   "conditions": "订后取消扣 50%"
+  },
+  {
+   "id": "b_mar_hrg",
+   "kind": "stay",
+   "name": "赫尔格达万豪",
+   "status": "booked",
+   "start": "2027-12-01",
+   "end": "2027-12-03",
+   "when": "12/1 – 12/3 · 2 晚 · 海景阳台",
+   "platform": "万豪",
+   "conf": "EXAMPLE-MR2",
+   "voucher": "万豪 App → 行程",
+   "pay": {
+    "method": "points",
+    "points": "44,000 分"
+   },
+   "free_cancel_until": "2027-11-24T23:59+02:00",
+   "cancel": "11/24 23:59（酒店当地时间）前免费取消，之后不退不改",
+   "conditions": "升级券申请页没有可选房型，入住时问前台"
+  },
+  {
+   "id": "b_snork",
+   "kind": "tour",
+   "name": "出海浮潜一日游",
+   "status": "local",
+   "start": "2027-12-01",
+   "when": "12/1 08:00–17:00",
+   "where": "11/30 晚上在 GetYourGuide 或 Viator 订，选写明从万豪接人、可免费取消的团",
+   "ref_price": {
+    "lo": 90,
+    "hi": 110,
+    "currency": "USD"
+   },
+   "book_by": {
+    "at": "2027-11-30T22:00+02:00",
+    "why": "先看 11/30 的风力预报"
+   },
+   "fallback": "风大停航挪到 12/2；或到万豪问礼宾",
+   "price_grade": "listing"
+  },
+  {
+   "id": "b_ac2",
+   "kind": "flight",
+   "name": "Air Cairo 赫尔格达 → 开罗 T3",
+   "status": "booked",
+   "start": "2027-12-03",
+   "when": "12/3 23:10 → 00:15",
+   "platform": "Air Cairo 官网（埃及站）",
+   "conf": "EXAMPLE-AC2",
+   "voucher": "确认邮件；aircairo.com → My Booking",
+   "pay": {
+    "method": "paid",
+    "amount": 7797.4,
+    "currency": "EGP"
+   },
+   "cancel": "SPECIAL 票价，退改按订单页（待核实）",
+   "includes": "只带登机箱：55×40×20 cm、7kg",
+   "ref": "hrg_cai_2310",
+   "price_grade": "official"
+  },
+  {
+   "id": "b_rooftop",
+   "kind": "table",
+   "name": "Rooftop 7000 日落位",
+   "status": "todo",
+   "start": "2027-11-25",
+   "when": "11/25 15:45",
+   "where": "酒店或餐厅 WhatsApp",
+   "book_by": {
+    "at": "2027-11-24T23:59+02:00",
+    "why": "日落位要提前订"
+   }
+  },
+  {
+   "id": "b_kings",
+   "kind": "ticket",
+   "name": "帝王谷门票",
+   "status": "day",
+   "start": "2027-11-29",
+   "when": "11/29 上午",
+   "where": "西岸售票处，只收卡",
+   "ref_price": {
+    "amount": 1500,
+    "currency": "EGP"
+   },
+   "fallback": "不去就只看西岸三处"
+  }
+ ],
+ "days": [
+  {
+   "n": 1,
+   "date": "2027-11-24",
+   "city": "cairo",
+   "title": "飞抵开罗",
+   "route": "迪拜 → 开罗 · 吉萨",
+   "tag": "到达日",
+   "sun": "夜里到",
+   "hard": [
+    "18:30 迪拜起飞",
+    "20:45 开罗落地",
+    "落地签只收美元现金"
+   ],
+   "bring": "护照、打印的行程单和酒店订单、美元现金（签证 + 可能被查的 USD 2,000）、转换插头",
+   "cut": "今天没得砍：落地办完手续直接去酒店",
+   "spend": "两人约 AED 470：落地签 USD 60、接机 USD 25、电话卡、酒店 USD 30.43",
+   "stay": "b_crypt",
+   "stops": [
+    {
+     "time": "15:30",
+     "name": "到迪拜机场",
+     "notes": [
+      "🧳 阿联酋航空 每人 7kg 手提 + 3kg 小件 + 20kg 托运",
+      "📝 护照、打印的往返机票和酒店订单放在手边"
+     ]
+    },
+    {
+     "time": "20:45",
+     "name": "开罗机场：落地签 → 取钱 → 电话卡",
+     "notes": [
+      "🛂 边检前的银行柜台买落地签：每人 USD 30 现金（美元/欧元/英镑），不收卡和埃及镑",
+      "💵 ATM 取埃及镑，选「按 EGP 扣款」",
+      "📶 电话卡：Orange 约 EGP 200（20GB），Vodafone 约 EGP 500"
+     ],
+     "warn": [
+      "到达大厅主动搭讪「taxi?」「帮你办签证」的一律不理"
+     ],
+     "go": {
+      "text": "✈️ 阿联酋航空 18:30 → 20:45 开罗"
+     }
+    },
+    {
+     "time": "约 22:30",
+     "name": "入住 Pyramids Crypt",
+     "notes": [
+      "🛎 到店付 USD 30.43；提前告诉酒店 22:30–23:00 到"
+     ],
+     "see": "明早屋顶就能看到金字塔",
+     "go": {
+      "text": "🚕 酒店接机 USD 25 / 车，或 Uber 约 1 小时 EGP 250–400",
+      "price": {
+       "currency": "USD",
+       "amount": 25.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "date": "2027-11-25",
+   "city": "cairo",
+   "title": "金字塔 + 大埃及博物馆",
+   "route": "开罗 · 吉萨",
+   "tag": "全程最满的一天",
+   "sun": "日出约 06:20 · 日落 16:56",
+   "hard": [
+    "08:00 进金字塔",
+    "12:00 博物馆时段票",
+    "16:56 日落",
+    "17:30 前离开吉萨"
+   ],
+   "bring": "卡 + 现金（景点只收卡）、帽子墨镜、水；早上退房，行李寄存在酒店前台",
+   "cut": "哈利利市场缩到 1 小时，喝杯茶就回酒店",
+   "spend": "两人约 EGP 9,000：门票 5,060、吃饭约 3,000、打车约 900（估）",
+   "stay": "b_mar_cai",
+   "stops": [
+    {
+     "time": "08:00",
+     "name": "吉萨金字塔 + 狮身人面像",
+     "until": "11:00",
+     "place": "pyramids",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 700 · 只收卡",
+      "card_only": true,
+      "price": {
+       "currency": "EGP",
+       "amount": 700.0
+      }
+     },
+     "see": "狮身人面像 → 胡夫、哈夫拉金字塔 → 全景观景点拍三座金字塔；不进金字塔内部",
+     "warn": [
+      "骆驼、马车、「免费拍照」、「这条路封了跟我走」一律拒绝；不接别人递来的头巾手链"
+     ]
+    },
+    {
+     "time": "12:00",
+     "name": "大埃及博物馆 GEM",
+     "until": "15:00",
+     "place": "gem",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 1,830 · 提前在 tickets.gem.eg 买时段票，不退",
+      "card_only": false,
+      "price": {
+       "currency": "EGP",
+       "amount": 1830.0
+      }
+     },
+     "see": "大阶梯、拉美西斯二世巨像、图坦卡蒙展厅；累了只看这三处约 2 小时",
+     "eat": "午饭：馆内 Zooba，蚕豆丸子、杂烩饭，每人约 EGP 400–700",
+     "warn": [
+      "门口自称「官方导游」的不理，直接去检票口"
+     ],
+     "go": {
+      "text": "🚕 Uber 约 10 分钟 · EGP 80–150",
+      "price": {
+       "currency": "EGP",
+       "lo": 80.0,
+       "hi": 150.0
+      }
+     }
+    },
+    {
+     "time": "15:45",
+     "name": "Rooftop 7000 屋顶看日落",
+     "until": "17:30",
+     "place": "rooftop7000",
+     "eat": "日落晚饭，最低消费每人约 EGP 700–900；提前订 15:45 座位",
+     "see": "16:56 日落，金字塔逆光剪影",
+     "warn": [
+      "16:00–19:00 吉萨出城最堵，17:30 前一定走"
+     ],
+     "go": {
+      "text": "🚕 回金字塔边酒店取行李（Uber 10 分）"
+     }
+    },
+    {
+     "time": "18:30",
+     "name": "入住开罗万豪（扎马雷克）",
+     "notes": [
+      "🛎 金卡会员进 M Club 酒廊：傍晚小食饮料；已申请升套房"
+     ],
+     "warn": [
+      "Zamalek Tower 在局部装修，入住时要求住另一栋"
+     ],
+     "go": {
+      "text": "🚕 Uber 约 1 小时（晚高峰）· EGP 200–350",
+      "price": {
+       "currency": "EGP",
+       "lo": 200.0,
+       "hi": 350.0
+      }
+     }
+    },
+    {
+     "time": "19:45",
+     "name": "哈利利市场 + El Fishawy",
+     "until": "21:30",
+     "place": "khan",
+     "eat": "El Fishawy 喝薄荷茶；饿了去 Abou Tarek 杂烩饭，一碗 EGP 30–60",
+     "warn": [
+      "「来我家店看看」「我哥哥的香精厂」是带你去购物；砍价从开价三分之一起"
+     ],
+     "go": {
+      "text": "🚕 Uber 约 25 分钟 · EGP 100–200（估）",
+      "price": {
+       "currency": "EGP",
+       "lo": 100.0,
+       "hi": 200.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "date": "2027-11-26",
+   "city": "cairo",
+   "title": "开罗老城 → 飞阿斯旺",
+   "route": "开罗 → 阿斯旺",
+   "tag": "周五礼拜日",
+   "sun": "日落约 16:57",
+   "hard": [
+    "04:00 前确认阿布辛贝接人地址",
+    "11:30 清真寺可能关",
+    "16:00 去机场",
+    "18:20 起飞"
+   ],
+   "bring": "女生头巾、两人长裤（进清真寺）、行李跟着走",
+   "cut": "砍洞穴教堂，10:00 直接去城堡",
+   "spend": "两人约 AED 260：门票 2,200、打车约 1,000、午饭约 600 EGP（机票已付）",
+   "stay": "b_woori",
+   "stops": [
+    {
+     "time": "08:30",
+     "name": "洞穴教堂（圣西蒙修道院）",
+     "until": "09:30",
+     "place": "cavechurch",
+     "ticket": {
+      "status": "free",
+      "text": "免费或随喜（不是文物局景点）",
+      "card_only": false
+     },
+     "see": "在山崖里凿出来的教堂，能坐两万人",
+     "warn": [
+      "要穿过「垃圾城」，属于正常路线；周五可能有大型礼拜，别拍正在礼拜的人"
+     ]
+    },
+    {
+     "time": "10:15",
+     "name": "萨拉丁城堡 + 穆罕默德·阿里清真寺",
+     "until": "11:30",
+     "place": "citadel",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 550",
+      "card_only": false,
+      "price": {
+       "currency": "EGP",
+       "amount": 550.0
+      }
+     },
+     "see": "先看清真寺，再去城墙边看开罗全景",
+     "warn": [
+      "周五中午主麻礼拜，清真寺约 11:30 起可能不让进；女生带头巾、两人穿长裤"
+     ],
+     "go": {
+      "text": "🚕 Uber 约 15 分钟"
+     }
+    },
+    {
+     "time": "12:30",
+     "name": "老埃及博物馆（解放广场）",
+     "until": "14:30",
+     "place": "tahrir",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 550 · 只收卡",
+      "card_only": true,
+      "price": {
+       "currency": "EGP",
+       "amount": 550.0
+      }
+     },
+     "see": "那尔迈调色板、阿玛尔纳时期、塔尼斯宝藏（图坦卡蒙的多搬去了新馆）",
+     "eat": "午饭：Felfela 蚕豆泥、蚕豆丸子 EGP 200–400/人；或 Abou Tarek 杂烩饭 EGP 30–60/碗",
+     "go": {
+      "text": "🚕 Uber 约 20 分钟"
+     }
+    },
+    {
+     "time": "18:20",
+     "name": "Air Cairo 飞阿斯旺（19:40 到）",
+     "notes": [
+      "🧳 每人托运 23kg + 手提 7kg",
+      "🚕 阿斯旺机场到东岸约 25 分钟，上车前谈价，参考 EGP 200–400（估）",
+      "🍞 跟住处要一份打包早餐，明天 03:30 出门"
+     ],
+     "go": {
+      "text": "🚕 回酒店取行李 → 开罗机场 T3，Uber 45–60 分钟 EGP 200–350",
+      "price": {
+       "currency": "EGP",
+       "lo": 200.0,
+       "hi": 350.0
+      }
+     },
+     "booking": "b_ac1"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "date": "2027-11-27",
+   "city": "aswan",
+   "title": "阿布辛贝 + 菲莱 + 帆船日落",
+   "route": "阿斯旺",
+   "tag": "凌晨 3:30 出门",
+   "sun": "日落约 17:00",
+   "hard": [
+    "03:30 住处门口接",
+    "约 14:00 回到阿斯旺",
+    "16:00 菲莱关门",
+    "17:00 日落"
+   ],
+   "bring": "外套、打包早餐、零钱（厕所、小费）、帽子防晒",
+   "cut": "累了不坐帆船，改河边散步吃饭；菲莱 15:00 前到不了就放弃",
+   "spend": "两人约 AED 205：菲莱 1,100、船 400、帆船 300、打车 300、晚饭 700 EGP（阿布辛贝团已付）",
+   "stay": "b_woori",
+   "stops": [
+    {
+     "time": "03:30",
+     "name": "阿布辛贝拼车团接人",
+     "place": "abusimbel",
+     "ticket": {
+      "status": "included",
+      "text": "门票、导游、接送都含在团费里（已付）",
+      "card_only": false
+     },
+     "notes": [
+      "🧥 凌晨冷，带外套和打包早餐；路上厕所每次 EGP 10–20"
+     ],
+     "booking": "b_abs"
+    },
+    {
+     "time": "08:00",
+     "name": "阿布辛贝神庙",
+     "until": "09:30",
+     "place": "abusimbel",
+     "see": "大神庙门口四座拉美西斯二世坐像 + 奈菲尔塔丽小神庙",
+     "warn": [
+      "导游不进神庙，讲完就散；记住集合时间和车牌"
+     ],
+     "go": {
+      "text": "🚌 车程约 3.5 小时"
+     },
+     "booking": "b_abs"
+    },
+    {
+     "time": "14:30",
+     "name": "菲莱神庙（坐小船上岛）",
+     "until": "16:00",
+     "place": "philae",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 550 · 只收卡",
+      "card_only": true,
+      "price": {
+       "currency": "EGP",
+       "amount": 550.0
+      }
+     },
+     "see": "伊西斯神庙，整座从水库里搬到岛上",
+     "warn": [
+      "16:00 关门，最晚 15:00 上岛；船费按整条船算，说好在岛上等多久再付"
+     ],
+     "go": {
+      "text": "🚕 回阿斯旺后打车去 Marina el-Shellal 码头 EGP 70–100，小船整船往返 EGP 300–500",
+      "price": {
+       "currency": "EGP",
+       "lo": 70.0,
+       "hi": 100.0
+      }
+     }
+    },
+    {
+     "time": "16:30",
+     "name": "三桅帆船看日落",
+     "until": "17:30",
+     "place": "felucca",
+     "notes": [
+      "💵 整条船 1 小时 EGP 200–300，船长小费 EGP 100–200"
+     ],
+     "warn": [
+      "上船前说清：总价、几小时、整船价、埃及镑；下船按说好的付"
+     ],
+     "go": {
+      "text": "🚕 打车回滨河大道，约 15 分钟"
+     }
+    },
+    {
+     "time": "18:30",
+     "name": "阿斯旺集市 + 晚饭",
+     "place": "souq",
+     "eat": "努比亚陶锅菜 Nubian Dreams EGP 250–450/人；集市旁 Makka 烤肉 EGP 150–300/人",
+     "warn": [
+      "香料先问每 100 克多少钱；「免费喝茶」是让你买东西"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "date": "2027-11-28",
+   "city": "aswan",
+   "title": "沿尼罗河去卢克索",
+   "route": "阿斯旺 → 卢克索",
+   "tag": "拼车（还没订）",
+   "sun": "日落约 17:05",
+   "hard": [
+    "约 07:00–08:00 拼车接人",
+    "22:00 前入住"
+   ],
+   "bring": "零食和水、门票用的卡",
+   "cut": "拼车按团走，没法砍；太累就在神庙里少逛一会儿",
+   "spend": "两人约 AED 200（不含拼车）：门票 2,000、午饭 200、晚饭 700 EGP；拼车约 AED 290–550",
+   "stay": "b_phar",
+   "stops": [
+    {
+     "time": "07:00",
+     "name": "退房，拼车出发",
+     "until": "08:00",
+     "notes": [
+      "🚐 拼车约 EGP 4,300–8,100 / 两人（USD 40–75/人，多数不含门票），接人时间以车行通知为准",
+      "🧳 行李跟车走；备零食和水"
+     ]
+    },
+    {
+     "time": "约 09:00",
+     "name": "康翁波神庙",
+     "place": "komombo",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 450 · 只收卡",
+      "card_only": true,
+      "price": {
+       "currency": "EGP",
+       "amount": 450.0
+      }
+     },
+     "see": "鳄鱼神和鹰神的双神庙，旁边鳄鱼木乃伊博物馆",
+     "eat": "神庙旁只有小卖部",
+     "go": {
+      "text": "🚐 约 1 小时"
+     }
+    },
+    {
+     "time": "约 11:00",
+     "name": "埃德夫神庙",
+     "place": "edfu",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 550 · 只收卡",
+      "card_only": true,
+      "price": {
+       "currency": "EGP",
+       "amount": 550.0
+      }
+     },
+     "see": "保存最完整的荷鲁斯神庙，屋顶都在",
+     "eat": "午饭：镇上杂烩饭或蚕豆丸子 EGP 50–100/人",
+     "warn": [
+      "坐马车的话整车往返 EGP 50–100，回程常被加价，上车前说定"
+     ],
+     "go": {
+      "text": "🚐 约 1.5 小时"
+     }
+    },
+    {
+     "time": "约 15:00",
+     "name": "到卢克索西岸，入住 Pharaohs",
+     "notes": [
+      "🛎 入住 14:00–22:00；22:00 后加收 €10，过了午夜不能入住",
+      "📞 跟 Mohamed 确认明天西岸包车的价格和时间"
+     ],
+     "eat": "晚饭：哈布城对面 Maratonga，陶锅菜 EGP 250–400/人，约 22:00 关门",
+     "go": {
+      "text": "🚐 约 2 小时"
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "date": "2027-11-29",
+   "city": "luxor",
+   "title": "卢克索：西岸 + 两大神庙",
+   "route": "卢克索",
+   "tag": "全程最满之一",
+   "sun": "日出约 06:15 · 日落约 17:05",
+   "hard": [
+    "06:15 屋顶看热气球",
+    "卡尔纳克 16:30 前进",
+    "卢克索神庙开到 20:00"
+   ],
+   "bring": "帽子、水、防晒、门票用的卡；墓里不能用闪光灯",
+   "cut": "先砍哈特谢普苏特神庙；帝王谷不去的话上午轻松很多",
+   "spend": "两人约 AED 410–545：门票约 3,520 EGP（去帝王谷再加 1,500）、包车 400–2,000、吃饭约 1,000",
+   "stay": "b_phar",
+   "stops": [
+    {
+     "time": "06:15",
+     "name": "屋顶看日出热气球",
+     "place": "balloon",
+     "see": "热气球就从西岸起飞，不坐只看"
+    },
+    {
+     "time": "07:30",
+     "name": "门农巨像",
+     "place": "memnon",
+     "ticket": {
+      "status": "free",
+      "text": "免费，路边停 10 分钟",
+      "card_only": false
+     },
+     "go": {
+      "text": "🚗 西岸包车一天：参考 EGP 400–2,000（各来源差很多），先问 Mohamed",
+      "price": {
+       "currency": "EGP",
+       "lo": 400.0,
+       "hi": 2000.0
+      }
+     }
+    },
+    {
+     "time": "08:00",
+     "name": "帝王谷（看心情）",
+     "until": "10:00",
+     "place": "kings",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 750 · 只收卡，含 3 座墓；图坦卡蒙墓 +EGP 700，塞提一世墓 +EGP 2,000",
+      "card_only": true,
+      "price": {
+       "currency": "EGP",
+       "amount": 750.0
+      }
+     },
+     "warn": [
+      "墓里看守招手让你进封闭区或拍照，之后要小费；不理"
+     ],
+     "booking": "b_kings"
+    },
+    {
+     "time": "10:30",
+     "name": "哈特谢普苏特神庙",
+     "until": "11:30",
+     "place": "hatshepsut",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 440；停车场到神庙电瓶车每人 EGP 20",
+      "card_only": false,
+      "price": {
+       "currency": "EGP",
+       "amount": 440.0
+      }
+     },
+     "see": "依山崖的三层台阶神庙"
+    },
+    {
+     "time": "12:00",
+     "name": "哈布城 + 午饭",
+     "until": "13:00",
+     "place": "habu",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 220",
+      "card_only": false,
+      "price": {
+       "currency": "EGP",
+       "amount": 220.0
+      }
+     },
+     "see": "浮雕颜色保存得最好",
+     "eat": "对面 Maratonga 吃午饭"
+    },
+    {
+     "time": "14:00",
+     "name": "卡尔纳克神庙",
+     "until": "16:30",
+     "place": "karnak",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 600 · 只收卡",
+      "card_only": true,
+      "price": {
+       "currency": "EGP",
+       "amount": 600.0
+      }
+     },
+     "see": "大柱厅（134 根柱子）、方尖碑、圣湖",
+     "warn": [
+      "门口「导游」和马车拉客：不理"
+     ],
+     "go": {
+      "text": "⛴ 公共渡船每人 EGP 10–20，或打车走大桥约 30 分钟",
+      "price": {
+       "currency": "EGP",
+       "lo": 10.0,
+       "hi": 20.0
+      }
+     }
+    },
+    {
+     "time": "17:00",
+     "name": "卢克索神庙夜景 + 狮身人面像大道",
+     "until": "19:00",
+     "place": "luxortemple",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 500 · 只收卡",
+      "card_only": true,
+      "price": {
+       "currency": "EGP",
+       "amount": 500.0
+      }
+     },
+     "eat": "晚饭 Sofra（只收现金）酿乳鸽、陶锅菜 EGP 300–500/人；便宜的去神庙后面 Television Street 杂烩饭",
+     "notes": [
+      "⛴ 坐渡船回西岸"
+     ],
+     "go": {
+      "text": "🚕 车 10 分钟"
+     }
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "date": "2027-11-30",
+   "city": "luxor",
+   "title": "从卢克索到红海",
+   "route": "卢克索 → 赫尔格达",
+   "tag": "坐 4 小时大巴",
+   "sun": "日落约 16:55",
+   "hard": [
+    "06:15 看热气球",
+    "08:30 出发去车站",
+    "09:30 Go Bus 发车",
+    "约 13:30 到"
+   ],
+   "bring": "Go Bus 电子票、零食和水",
+   "cut": "累了就在住处附近吃，不去码头",
+   "spend": "两人约 AED 170：Go Bus 600、打车 400、晚饭 1,500 EGP（住宿另计）",
+   "stay": "b_lazur",
+   "stops": [
+    {
+     "time": "06:15",
+     "name": "最后一次看热气球，早餐，退房",
+     "place": "balloon",
+     "notes": [
+      "🛎 Pharaohs 退房 07:00–10:00"
+     ]
+    },
+    {
+     "time": "09:30",
+     "name": "Go Bus 去赫尔格达（约 4 小时）",
+     "ticket": {
+      "status": "site",
+      "text": "每人 EGP 300（Super Go D），提前 1–2 天官网或 App 买",
+      "card_only": false,
+      "price": {
+       "currency": "EGP",
+       "amount": 300.0
+      }
+     },
+     "warn": [
+      "误车不退，提前 20 分钟到站；发车前 4 小时可网上取消扣 10%"
+     ],
+     "go": {
+      "text": "🚕 西岸打车过河去东岸 Go Bus 卢克索站，约 30 分钟 EGP 150–250（估）",
+      "price": {
+       "currency": "EGP",
+       "lo": 150.0,
+       "hi": 250.0
+      }
+     }
+    },
+    {
+     "time": "约 14:00",
+     "name": "入住 Lazur Sea & City（市区）",
+     "notes": [
+      "🛎 含早，问清屋顶早餐几点开；明早约 07:30 要退房"
+     ],
+     "warn": [
+      "临街有车声，带耳塞"
+     ],
+     "go": {
+      "text": "🚕 赫尔格达站打车去住处 EGP 100–200（估）",
+      "price": {
+       "currency": "EGP",
+       "lo": 100.0,
+       "hi": 200.0
+      }
+     }
+    },
+    {
+     "time": "傍晚",
+     "name": "码头散步、看红海日落",
+     "eat": "海鲜：El Halaka（鱼市对面，按重量挑鱼，全套约 USD 20/人）；先问每公斤多少钱",
+     "notes": [
+      "🌊 11/30 晚上看风力预报，再订明天出海"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "date": "2027-12-01",
+   "city": "hurghada",
+   "title": "换到万豪 → 出海浮潜",
+   "route": "赫尔格达",
+   "tag": "风大就改到 12/2",
+   "sun": "日落约 16:55",
+   "hard": [
+    "07:30 退房去万豪",
+    "08:00–09:00 船来接",
+    "16:00–17:00 回"
+   ],
+   "bring": "泳衣、毛巾、珊瑚友好防晒、晕船药、现金小费",
+   "cut": "风大停航就整天待在酒店，出海挪到 12/2",
+   "spend": "两人约 AED 370–400：出海 USD 90–110 + 小费",
+   "stay": "b_mar_hrg",
+   "stops": [
+    {
+     "time": "07:30",
+     "name": "退房，打车去万豪寄存行李",
+     "notes": [
+      "🛎 前台说：金卡会员入住礼选双早；申请 12/3 延迟退房；问能不能升套房"
+     ]
+    },
+    {
+     "time": "08:30",
+     "name": "出海浮潜一日游（吉夫通岛）",
+     "until": "16:30",
+     "place": "giftun",
+     "ticket": {
+      "status": "site",
+      "text": "挂单价每人 USD 45–55（到了再订）；问清接送、午餐、装备、国家公园费",
+      "card_only": false,
+      "price": {
+       "currency": "USD",
+       "lo": 45.0,
+       "hi": 55.0
+      }
+     },
+     "see": "2–3 个浮潜点 + 岛上沙滩",
+     "warn": [
+      "别订海滩上推销的；只在有救生员的区域下水；晕船的提前吃药"
+     ],
+     "go": {
+      "text": "🚤 从万豪上船"
+     },
+     "booking": "b_snork"
+    },
+    {
+     "time": "17:00",
+     "name": "回万豪入住，晚饭",
+     "eat": "酒店吃，或打车去码头吃海鲜"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "date": "2027-12-02",
+   "city": "hurghada",
+   "title": "红海度假日",
+   "route": "赫尔格达",
+   "tag": "什么都不安排",
+   "sun": "日落约 16:55",
+   "bring": "泳衣、防晒",
+   "cut": "本来就是休息日",
+   "spend": "两人约 AED 0–370（看要不要坐半潜船或补出海）",
+   "stay": "b_mar_hrg",
+   "stops": [
+    {
+     "time": "全天",
+     "name": "海滩、泳池、门口浮潜",
+     "place": "housereef",
+     "see": "先问前台哪片海可以下水、几点前上岸",
+     "notes": [
+      "🌊 想看珊瑚又不想下水：半潜船约 2 小时，每人 USD 22–50（挂单价）"
+     ]
+    },
+    {
+     "time": "备用",
+     "name": "12/1 没出成海，就挪到今天",
+     "notes": [
+      "📱 晚上在 阿联酋航空 App 办回程网上值机（开放后）"
+     ]
+    },
+    {
+     "time": "傍晚",
+     "name": "看红海日落"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "date": "2027-12-03",
+   "city": "hurghada",
+   "title": "再见埃及",
+   "route": "赫尔格达 → 开罗 → 迪拜",
+   "tag": "夜里转机",
+   "sun": "日落约 16:55",
+   "hard": [
+    "20:45 出发去机场",
+    "23:10 起飞",
+    "01:55 前值机",
+    "02:55 起飞"
+   ],
+   "bring": "护照、两张行程单、20 寸登机箱",
+   "cut": "没得砍：按点走",
+   "spend": "两人约 AED 100：打车、晚饭",
+   "stops": [
+    {
+     "time": "白天",
+     "name": "最后一天海边",
+     "notes": [
+      "🛎 金卡会员申请延迟退房（一般可到 16:00），之后寄存行李，在酒店吃晚饭"
+     ],
+     "warn": [
+      "这天不出海"
+     ]
+    },
+    {
+     "time": "23:10",
+     "name": "Air Cairo SM47 飞开罗",
+     "notes": [
+      "🧳 只带 20 寸登机箱（≤ 55×40×20 cm、7kg），不托运"
+     ],
+     "warn": [
+      "最近 20 班里 1 班晚到 01:28（会误回程）"
+     ],
+     "go": {
+      "text": "🚕 打车去赫尔格达机场约 15 分钟 EGP 100–200（估）",
+      "price": {
+       "currency": "EGP",
+       "lo": 100.0,
+       "hi": 200.0
+      }
+     },
+     "booking": "b_ac2"
+    },
+    {
+     "time": "00:15",
+     "name": "到开罗，立刻去 T1",
+     "notes": [
+      "⏱ 阿联酋航空 一般起飞前 60 分钟（01:55）停止值机",
+      "📱 提前在 App 办好网上值机"
+     ],
+     "go": {
+      "text": "🚌 开罗 T3 → T1：机场摆渡车或打车 10–15 分钟"
+     }
+    },
+    {
+     "time": "02:55",
+     "name": "阿联酋航空 飞回迪拜（08:05 到）"
+    }
+   ],
+   "last": true
+  }
+ ],
+ "cities": [
+  {
+   "id": "cairo",
+   "name": "开罗 / 吉萨",
+   "lat": 30.044,
+   "lon": 31.236,
+   "tier": "top",
+   "days": "11/24–11/26（2 晚）",
+   "what": "首都和入境城市；金字塔、大埃及博物馆、萨卡拉都在河西岸的吉萨一头。",
+   "review": "三个顶级以上景点在这里；槽点是脏乱、拉客多。",
+   "areas": [
+    {
+     "name": "金字塔区",
+     "lat": 29.986,
+     "lon": 31.133,
+     "radius_km": 1.8,
+     "note": "离 80% 的景点近，部分房间能看到金字塔；周边乱、晚上吃饭选择少",
+     "selected": true,
+     "nights": "11/24"
+    },
+    {
+     "name": "市中心 / 解放广场",
+     "lat": 30.045,
+     "lon": 31.236,
+     "radius_km": 1.4,
+     "note": "老埃及博物馆；城市氛围好，去金字塔单程 40–60 分钟",
+     "selected": true,
+     "nights": "11/25"
+    },
+    {
+     "name": "扎马雷克岛",
+     "lat": 30.062,
+     "lon": 31.218,
+     "radius_km": 1.1,
+     "note": "使馆区，安静、餐厅多",
+     "selected": false
+    },
+    {
+     "name": "伊斯兰老城",
+     "lat": 30.044,
+     "lon": 31.262,
+     "radius_km": 1.1,
+     "note": "哈利利市场、萨拉丁城堡",
+     "selected": false
+    }
+   ],
+   "transport": "主力用 Uber / Careem，按 App 价结算不用砍价；地铁不到金字塔也不到机场；萨卡拉、代赫舒尔这类郊外景点让酒店约包车。机场在东北角，到吉萨约 40 公里、60 分钟，下午 2:30–6:30 高峰约 90 分钟。",
+   "prices": [
+    {
+     "item": "一瓶水（超市）",
+     "price": "EGP 10–20",
+     "note": "景点附近贵一倍"
+    },
+    {
+     "item": "普通餐厅一顿",
+     "price": "约 USD 3–15 / 人"
+    },
+    {
+     "item": "酒店或游客餐厅",
+     "price": "约 USD 20–50 / 人"
+    },
+    {
+     "item": "市内打车一程",
+     "price": "约 USD 1–5"
+    },
+    {
+     "item": "机场到吉萨 Uber",
+     "price": "EGP 180–500",
+     "note": "来源出入大，以 App 为准"
+    },
+    {
+     "item": "全季水准酒店",
+     "price": "AED 300–420 / 晚",
+     "note": "Google Hotels 11/27–30 实时价"
+    }
+   ],
+   "sources": [
+    {
+     "platform": "Wego",
+     "title": "Cairo Airport to City 2026",
+     "url": "https://blog.wego.com/cairo-airport-transfer/",
+     "date": "2026"
+    },
+    {
+     "platform": "Routri",
+     "title": "Cairo travel cost breakdown 2026",
+     "url": "https://assets.routri.com/en/travel-inspiration/cairo-travel-cost-breakdown-pyramids-museums-food-2026",
+     "date": "2026"
+    },
+    {
+     "platform": "Google Hotels",
+     "title": "实时房价 11/27–30",
+     "date": "2027-11-20"
+    }
+   ],
+   "order": 1,
+   "nights": 2
+  },
+  {
+   "id": "aswan",
+   "name": "阿斯旺",
+   "lat": 24.089,
+   "lon": 32.9,
+   "tier": "hang",
+   "days": "11/26–11/28（2 晚）",
+   "what": "努比亚风情，尼罗河最美的一段，去阿布辛贝的出发地。",
+   "review": "游记普遍觉得比开罗舒服、风景美。",
+   "areas": [
+    {
+     "name": "东岸滨河大道",
+     "lat": 24.09,
+     "lon": 32.899,
+     "radius_km": 1.2,
+     "note": "最方便：步行到集市、努比亚博物馆、渡口和帆船码头；凌晨去阿布辛贝接人最省事",
+     "recommend": true,
+     "selected": true,
+     "nights": "11/26–11/27"
+    },
+    {
+     "name": "象岛",
+     "lat": 24.085,
+     "lon": 32.887,
+     "radius_km": 0.8,
+     "note": "Booking 上阿斯旺评分最高的家庭旅馆多在这里：干净 9.5 以上、安静、看尼罗河，便宜；代价是进出都要坐船（公共渡船约 5 分钟），凌晨去阿布辛贝要请主人安排船（2027-11-22 点评汇总）"
+    },
+    {
+     "name": "西岸努比亚村",
+     "lat": 24.13,
+     "lon": 32.87,
+     "radius_km": 1.5,
+     "note": "最有当地味、最便宜，设施简单，去哪都要坐船"
+    }
+   ],
+   "sources": [
+    {
+     "platform": "Anywhere We Roam",
+     "url": "https://anywhereweroam.com/where-to-stay-in-aswan/",
+     "date": "2027-11-21"
+    },
+    {
+     "platform": "Lorenzigo",
+     "url": "https://lorenzigo.com/where-to-stay-in-aswan-egypt/",
+     "date": "2027-11-21"
+    },
+    {
+     "platform": "中文游记",
+     "date": "2024–2026"
+    }
+   ],
+   "transport": "东岸步行加渡船；去菲莱、阿布辛贝、卢克索都靠包车或拼车团",
+   "order": 2,
+   "nights": 2
+  },
+  {
+   "id": "luxor",
+   "name": "卢克索",
+   "lat": 25.687,
+   "lon": 32.64,
+   "tier": "hang",
+   "days": "11/28–11/30（2 晚）",
+   "what": "古底比斯，神庙和帝王谷最集中。",
+   "review": "中文游记评为全程最值得的一站；也被叫“骗子之城”。",
+   "areas": [
+    {
+     "name": "东岸（市区、神庙）",
+     "lat": 25.7,
+     "lon": 32.64,
+     "radius_km": 1.5,
+     "note": "酒店、餐厅、交通最多，步行到卢克索神庙，第一次来首选；街上拉客多；想在酒店看日出热气球，选临河、房间朝西（对着西岸）的",
+     "recommend": true,
+     "selected": false,
+     "nights": "11/28–11/29"
+    },
+    {
+     "name": "西岸（墓葬区）",
+     "lat": 25.725,
+     "lon": 32.61,
+     "radius_km": 2.0,
+     "note": "离帝王谷、哈特谢普苏特、哈布城近，安静、便宜一些；有的酒店偏远、吃饭选择少",
+     "selected": true
+    }
+   ],
+   "sources": [
+    {
+     "platform": "Destinationless Travel",
+     "url": "https://destinationlesstravel.com/best-areas-where-to-stay-in-luxor-egypt/",
+     "date": "2027-11-21"
+    },
+    {
+     "platform": "Odynovo Tours",
+     "url": "https://www.odynovotours.com/egypt/luxor/where-to-stay.html",
+     "date": "2027-11-21"
+    },
+    {
+     "platform": "中文游记",
+     "date": "2024–2026"
+    },
+    {
+     "platform": "Reddit",
+     "date": "2025–2026"
+    }
+   ],
+   "transport": "东西岸之间有渡船和桥；西岸景点包车一天跑完；热气球在西岸起飞，一般含酒店接送",
+   "order": 3,
+   "nights": 2
+  },
+  {
+   "id": "gouna",
+   "name": "埃尔古纳",
+   "lat": 27.394,
+   "lon": 33.678,
+   "tier": "none",
+   "days": "12/1–12/3（2 晚）",
+   "what": "赫尔格达以北约 25 公里的度假小镇，泻湖、码头、步行街。",
+   "review": "本次没有查测评；选它是因为安静、能步行逛。",
+   "areas": [
+    {
+     "name": "海滩度假村",
+     "lat": 27.373,
+     "lon": 33.688,
+     "radius_km": 1.0,
+     "note": "推开门就是海，适合住好酒店看海；早 12 月快照价：Mövenpick 约 USD 121、Doubletree Mangroovy 约 USD 214（坐标为海岸度假酒店带的大致位置，选酒店时以酒店地址为准）",
+     "recommend": true
+    },
+    {
+     "name": "市中心（泻湖）",
+     "lat": 27.394,
+     "lon": 33.678,
+     "radius_km": 0.8,
+     "note": "餐厅、咖啡馆集中，步行可逛；离海滩要坐车"
+    },
+    {
+     "name": "阿布提格码头",
+     "lat": 27.41,
+     "lon": 33.68,
+     "radius_km": 0.6,
+     "note": "最热闹，酒吧餐厅多，酒店相对便宜"
+    }
+   ],
+   "sources": [
+    {
+     "platform": "Travelocity / Expedia 列表",
+     "url": "https://www.travelocity.com/Abu-Tig-Marina-Hotels.0-l示例联系方式976063115-0.Travel-Guide-Filter-Hotels",
+     "date": "2027-11-21",
+     "title": "12 月初价格快照"
+    },
+    {
+     "platform": "Breadfast Journeys",
+     "url": "https://journeys.breadfast.com/blog/el-gouna-beginners-guide",
+     "date": "2027-11-21"
+    }
+   ],
+   "transport": "镇内有小巴和嘟嘟车；去赫尔格达机场约 30 分钟车程（估算）"
+  },
+  {
+   "id": "hurghada",
+   "name": "赫尔格达",
+   "lat": 27.258,
+   "lon": 33.812,
+   "tier": "npc",
+   "what": "红海度假区：市区、南边的萨赫勒哈希什和马卡迪湾，机场 HRG。",
+   "review": "冬季水冷、商业化重；本次只用它的机场。",
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "游记",
+     "date": "2025"
+    },
+    {
+     "platform": "游记攻略",
+     "title": "Routri 红海度假区对比 3 篇",
+     "date": "2027-11-21"
+    }
+   ],
+   "days": "11/30–12/3（3 晚）",
+   "order": 4,
+   "nights": 3,
+   "areas": [
+    {
+     "name": "马卡迪湾",
+     "lat": 26.985,
+     "lon": 33.9,
+     "radius_km": 2.5,
+     "recommend": true,
+     "note": "酒店门口浮潜最好（栈桥下水），全包度假村多、同档性价比好；出了酒店没地方去",
+     "selected": false,
+     "nights": "11/30–12/2"
+    },
+    {
+     "name": "萨赫勒哈希什",
+     "lat": 27.03,
+     "lon": 33.875,
+     "radius_km": 2.5,
+     "note": "安静高端，有海滨步道；门口有没有礁石看酒店",
+     "selected": false
+    },
+    {
+     "name": "赫尔格达市区",
+     "lat": 27.235,
+     "lon": 33.825,
+     "radius_km": 3,
+     "note": "最便宜、出海码头近；吵，酒店和海滩参差",
+     "selected": true
+    }
+   ]
+  },
+  {
+   "id": "alex",
+   "name": "亚历山大",
+   "lat": 31.2,
+   "lon": 29.92,
+   "tier": "npc",
+   "what": "地中海港口城市。",
+   "review": "评价两极；从开罗单程约 3 小时。",
+   "sources": [
+    {
+     "platform": "Reddit",
+     "title": "r/backpacking 等",
+     "date": "2025"
+    }
+   ],
+   "days": null
+  },
+  {
+   "id": "matrouh",
+   "name": "马特鲁",
+   "lat": 31.354,
+   "lon": 27.237,
+   "tier": "npc",
+   "what": "地中海海滩城市。",
+   "review": "夏季目的地，冬季不对季；本地人帖子说对外国游客不太友好（单源，未证实）。",
+   "sources": [
+    {
+     "platform": "Reddit",
+     "title": "r/Egypt 1 帖",
+     "date": "2025-07"
+    }
+   ],
+   "days": null
+  },
+  {
+   "id": "whitedesert",
+   "name": "白沙漠",
+   "lat": 27.36,
+   "lon": 28.16,
+   "tier": "good",
+   "what": "沙漠越野加露营。",
+   "review": "评价高但证据偏少偏旧。 中国使领馆提醒暂勿前往黑白沙漠。",
+   "sources": [
+    {
+     "platform": "Reddit",
+     "title": "r/backpacking 1 帖",
+     "date": "2025-08"
+    },
+    {
+     "platform": "中国外交部",
+     "title": "驻埃及使领馆提醒：暂勿前往北西奈半岛和黑白沙漠",
+     "url": "https://www.mfa.gov.cn/wjbzwfwpt/kzx/tzgg/202302/t20230228_11032600.html",
+     "date": "2023-02-28"
+    }
+   ],
+   "days": null
+  },
+  {
+   "id": "sharm",
+   "name": "沙姆沙伊赫",
+   "lat": 27.916,
+   "lon": 34.33,
+   "tier": "none",
+   "what": "西奈南端度假城，珊瑚和潜水最好。",
+   "review": "本次没查测评；从卢克索没有方便的陆路。",
+   "sources": [],
+   "days": null
+  },
+  {
+   "id": "dahab",
+   "name": "达哈布",
+   "lat": 28.5,
+   "lon": 34.51,
+   "tier": "none",
+   "what": "西奈东岸的背包客潜水小镇，蓝洞自由潜，节奏慢。",
+   "review": "未查测评。",
+   "sources": [
+    {
+     "platform": "常识介绍，未查测评",
+     "date": "2027-11-21"
+    }
+   ],
+   "days": null
+  },
+  {
+   "id": "sinai",
+   "name": "西奈山 / 圣凯瑟琳",
+   "lat": 28.54,
+   "lon": 33.97,
+   "tier": "none",
+   "what": "半夜爬山看日出，山脚是千年修道院。",
+   "review": "未查测评；12 月山顶夜里接近 0℃。",
+   "sources": [
+    {
+     "platform": "常识介绍，未查测评",
+     "date": "2027-11-21"
+    }
+   ],
+   "days": null
+  },
+  {
+   "id": "marsaalam",
+   "name": "马萨阿拉姆",
+   "lat": 25.07,
+   "lon": 34.89,
+   "tier": "none",
+   "what": "红海南段，珊瑚和海龟、儒艮浮潜，比赫尔格达安静。",
+   "review": "未查测评；离卢克索约 4 小时车程。",
+   "sources": [
+    {
+     "platform": "常识介绍，未查测评",
+     "date": "2027-11-21"
+    }
+   ],
+   "days": null
+  },
+  {
+   "id": "siwa",
+   "name": "锡瓦绿洲",
+   "lat": 29.2,
+   "lon": 25.52,
+   "tier": "none",
+   "what": "西部沙漠深处的绿洲，盐湖、泥砖古城，靠近利比亚。",
+   "review": "未查测评；离开罗约 9–10 小时车程，单独就要 3 天以上。",
+   "sources": [
+    {
+     "platform": "常识介绍，未查测评",
+     "date": "2027-11-21"
+    }
+   ],
+   "days": null
+  },
+  {
+   "id": "fayoum",
+   "name": "法尤姆（鲸鱼谷）",
+   "lat": 29.27,
+   "lon": 30.04,
+   "tier": "none",
+   "what": "沙漠里的鲸鱼化石谷，世界遗产，开罗出发一日游。",
+   "review": "未查测评。",
+   "sources": [
+    {
+     "platform": "常识介绍，未查测评",
+     "date": "2027-11-21"
+    }
+   ],
+   "days": null
+  }
+ ],
+ "places": [
+  {
+   "id": "cai",
+   "city": "cairo",
+   "name": "开罗机场 CAI",
+   "lat": 30.1219,
+   "lon": 31.4056,
+   "type": "机场",
+   "tier": "none",
+   "what": "国际、国内航班都在这里。",
+   "review": "到吉萨约 60 分钟，高峰约 90 分钟。",
+   "tips": "用 Uber/Careem，别接受搭讪打车",
+   "sources": []
+  },
+  {
+   "id": "gem",
+   "city": "cairo",
+   "name": "大埃及博物馆",
+   "name_en": "Grand Egyptian Museum",
+   "lat": 29.9946,
+   "lon": 31.1196,
+   "type": "景点",
+   "tier": "hang",
+   "what": "图坦卡蒙全套文物、拉美西斯巨像、胡夫太阳船。",
+   "review": "英文强烈好评；人多要早去。",
+   "duration": "4–6 小时",
+   "ticket": {
+    "price": "1,830",
+    "currency": "EGP",
+    "estimated": false
+   },
+   "tips": "只在官网按时段买票",
+   "sources": [
+    {
+     "platform": "Reddit",
+     "title": "r/travel、r/egyptology 5 帖",
+     "date": "2026"
+    },
+    {
+     "platform": "Egyptian Streets",
+     "title": "票价 10/31 起上涨",
+     "url": "https://egyptianstreets.com/2026/10/27/grand-egyptian-museum-announces-new-ticket-price-increase/",
+     "date": "2027-10-26"
+    },
+    {
+     "platform": "小红书",
+     "status": "未读到"
+    }
+   ],
+   "see": "图坦卡蒙全部陪葬品和大量法老雕像，新馆",
+   "vs": "比老埃及博物馆新、展陈好；老馆藏品更杂、更有旧味道",
+   "decision": "keep",
+   "decision_reason": "用户 11/21 定"
+  },
+  {
+   "id": "pyramids",
+   "city": "cairo",
+   "name": "吉萨金字塔 + 狮身人面像",
+   "name_en": "Giza Pyramids & Sphinx",
+   "lat": 29.9792,
+   "lon": 31.1342,
+   "type": "景点",
+   "tier": "top",
+   "what": "三座大金字塔和狮身人面像。",
+   "review": "很震撼；中文吐槽黄牛多，英文说骚扰比预想少。",
+   "duration": "半天",
+   "ticket": {
+    "price": "700",
+    "currency": "EGP",
+    "estimated": false
+   },
+   "tips": "不进胡夫金字塔内部；骆驼、马车、免费拍照一律拒绝",
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "知乎、携程 3 篇",
+     "date": "2025"
+    },
+    {
+     "platform": "Reddit",
+     "title": "r/travel 4 帖",
+     "date": "2026"
+    },
+    {
+     "platform": "小红书",
+     "status": "未读到"
+    }
+   ],
+   "see": "胡夫等三座大金字塔和狮身人面像",
+   "vs": "金字塔演化的最后、最大的一代",
+   "decision": "keep",
+   "decision_reason": "用户 11/21 定"
+  },
+  {
+   "id": "saqqara",
+   "city": "cairo",
+   "name": "萨卡拉阶梯金字塔",
+   "name_en": "Step Pyramid of Djoser, Saqqara",
+   "lat": 29.8713,
+   "lon": 31.2165,
+   "type": "景点",
+   "tier": "top",
+   "what": "最早的金字塔和墓群。",
+   "review": "英文强烈好评：人少，有人觉得胜过吉萨。",
+   "duration": "2–3 小时",
+   "ticket": {
+    "price": "600",
+    "currency": "EGP",
+    "estimated": true
+   },
+   "tips": "郊外，建议包车",
+   "sources": [
+    {
+     "platform": "Reddit",
+     "title": "r/travel 2 帖",
+     "date": "2025–2026"
+    }
+   ],
+   "see": "第一座大型石头建筑，阶梯形；贵族墓彩色浮雕",
+   "vs": "比吉萨早约 100 年，是金字塔的起点",
+   "decision": "cut",
+   "decision_reason": "开罗只有两个白天，要单独包车半天（用户 11/21 定）"
+  },
+  {
+   "id": "dahshur",
+   "city": "cairo",
+   "name": "代赫舒尔红金字塔",
+   "name_en": "Red Pyramid, Dahshur",
+   "lat": 29.8086,
+   "lon": 31.2061,
+   "type": "景点",
+   "tier": "good",
+   "what": "红金字塔可进内部，弯曲金字塔造型独特。",
+   "review": "人少；替代进胡夫金字塔。",
+   "duration": "1–1.5 小时",
+   "ticket": {
+    "price": "300",
+    "currency": "EGP",
+    "estimated": true
+   },
+   "sources": [
+    {
+     "platform": "Reddit",
+     "title": "r/travel",
+     "date": "2026"
+    }
+   ],
+   "see": "弯曲金字塔、红色金字塔，可进内部墓室",
+   "vs": "从阶梯到光滑斜面的试错过程；人最少",
+   "decision": "cut",
+   "decision_reason": "同萨卡拉"
+  },
+  {
+   "id": "tahrir",
+   "city": "cairo",
+   "name": "老埃及博物馆",
+   "lat": 30.0478,
+   "lon": 31.2336,
+   "type": "景点",
+   "tier": "good",
+   "what": "解放广场旁的老馆。",
+   "review": "文物密集、便宜；标签少、在翻修。",
+   "duration": "2 小时",
+   "plan": "机动",
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "知乎、携程",
+     "date": "2025"
+    },
+    {
+     "platform": "Reddit",
+     "title": "r/travel",
+     "date": "2025–2026"
+    }
+   ],
+   "name_en": "Egyptian Museum (Tahrir)",
+   "decision": "tbd",
+   "decision_reason": "15:00 航班下与洞穴教堂二选一，待处理；推荐舍老博物馆（和前一天大埃及博物馆重叠）"
+  },
+  {
+   "id": "khan",
+   "city": "cairo",
+   "name": "哈利利市场",
+   "lat": 30.0477,
+   "lon": 31.2623,
+   "type": "景点",
+   "tier": "npc",
+   "what": "老城集市。",
+   "review": "中文说能砍价，英文两极；开价先砍到三分之一。",
+   "duration": "1–2 小时",
+   "plan": "不排",
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "知乎",
+     "date": "2025"
+    },
+    {
+     "platform": "Reddit",
+     "title": "r/EgyptTravelTips 3 帖",
+     "date": "2026"
+    }
+   ],
+   "name_en": "Khan el-Khalili",
+   "decision": "keep",
+   "decision_reason": "挪到 11/25 晚上：晚上最热闹，躲开周五上午不少店不开门"
+  },
+  {
+   "id": "citadel",
+   "city": "cairo",
+   "name": "萨拉丁城堡",
+   "lat": 30.0299,
+   "lon": 31.2611,
+   "type": "景点",
+   "tier": "npc",
+   "what": "城堡和穆罕默德·阿里清真寺。",
+   "review": "外观精致但积灰。",
+   "plan": "不排",
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "知乎",
+     "date": "2025"
+    }
+   ],
+   "name_en": "Cairo Citadel",
+   "decision": "keep",
+   "decision_reason": "用户 11/21 定"
+  },
+  {
+   "id": "abusimbel",
+   "city": "aswan",
+   "name": "阿布辛贝神庙",
+   "name_en": "Abu Simbel Temples（阿布辛拜勒神庙）",
+   "lat": 22.337,
+   "lon": 31.626,
+   "type": "景点",
+   "tier": "hang",
+   "what": "拉美西斯二世大神庙 + 奈菲尔塔丽小神庙，两座都从山崖凿出；1960 年代整体切块迁到高处",
+   "review": "中英文都评为最好之一，“一切辛苦都值了”；单程约 4 小时。",
+   "duration": "一整天",
+   "ticket": {
+    "price": "750",
+    "currency": "EGP",
+    "estimated": false
+   },
+   "tips": "凌晨 3–4 点出发，拼车团或包车",
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "携程、文学城 3 篇",
+     "date": "2025–2026"
+    },
+    {
+     "platform": "Reddit",
+     "title": "r/travel 3 帖",
+     "date": "2025–2026"
+    },
+    {
+     "platform": "小红书",
+     "status": "未读到"
+    }
+   ],
+   "far": true,
+   "see": "拉美西斯二世四尊 20 米坐像，山体里凿出的大神庙 + 王后小神庙",
+   "vs": "全程最震撼的一处；1960 年代整体切块搬迁",
+   "group": "神庙",
+   "decision": "keep",
+   "decision_reason": "用户 11/21 定，坐拼团大巴"
+  },
+  {
+   "id": "felucca",
+   "city": "aswan",
+   "name": "三桅帆船看日落",
+   "lat": 24.087,
+   "lon": 32.887,
+   "type": "体验",
+   "tier": "good",
+   "what": "坐传统帆船看日落。",
+   "review": "放松、氛围好。",
+   "duration": "1–2 小时",
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "知乎、携程",
+     "date": "2025"
+    }
+   ],
+   "name_en": "Felucca sunset sail",
+   "decision": "keep",
+   "decision_reason": "11/27 下午补觉后，16:00 出发看 17:00 日落（用户 11/22 定）"
+  },
+  {
+   "id": "philae",
+   "city": "aswan",
+   "name": "菲莱神庙",
+   "lat": 24.0254,
+   "lon": 32.8844,
+   "type": "景点",
+   "tier": "good",
+   "what": "坐小船上岛看伊西斯神庙。",
+   "review": "黄昏很美，阿斯旺加选首选。",
+   "duration": "2 小时",
+   "ticket": {
+    "price": "550",
+    "currency": "EGP",
+    "estimated": true
+   },
+   "tips": "上岛要坐小船，约 EGP 200–400 / 船往返另付；夜间光影秀另买票，约 EGP 600–800，冬季约 18:00 起",
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "携程、机核",
+     "date": "2024–2025"
+    },
+    {
+     "platform": "Reddit",
+     "title": "r/travel",
+     "date": "2026"
+    },
+    {
+     "platform": "游记攻略",
+     "title": "semelegantvoyage 2026 菲莱神庙指南、Headout、Booking 光影秀挂单",
+     "date": "2027-11-21"
+    }
+   ],
+   "hours": "冬季约 07:00–16:00（各来源不一致，到了以现场为准）",
+   "name_en": "Philae Temple",
+   "see": "湖中小岛上的伊西斯神庙，坐船上岛",
+   "vs": "希腊人统治时期的晚期神庙，胜在环境",
+   "group": "神庙",
+   "decision": "keep",
+   "decision_reason": "用户 11/21 定"
+  },
+  {
+   "id": "nubian",
+   "city": "aswan",
+   "name": "努比亚村",
+   "lat": 24.106,
+   "lon": 32.886,
+   "type": "景点",
+   "tier": "la",
+   "what": "彩色房子、骆驼、喝茶。",
+   "review": "英文说是旅游陷阱。",
+   "plan": "不去",
+   "sources": [
+    {
+     "platform": "Reddit",
+     "title": "r/EgyptTravelTips 2 帖",
+     "date": "2026"
+    }
+   ],
+   "decision": "cut",
+   "decision_reason": "评为拉完了：商业化重"
+  },
+  {
+   "id": "asw",
+   "city": "aswan",
+   "name": "阿斯旺机场 ASW",
+   "lat": 23.9644,
+   "lon": 32.82,
+   "type": "机场",
+   "tier": "none",
+   "what": "阿斯旺机场。",
+   "review": "开罗飞来约 1.5 小时。",
+   "sources": []
+  },
+  {
+   "id": "komombo",
+   "city": "aswan",
+   "name": "康翁波神庙",
+   "lat": 24.452,
+   "lon": 32.928,
+   "type": "景点",
+   "tier": "good",
+   "what": "鳄鱼神和鹰神双神庙。",
+   "review": "夜游评价好，鳄鱼木乃伊印象深。",
+   "duration": "1 小时",
+   "ticket": {
+    "price": "300",
+    "currency": "EGP",
+    "estimated": true
+   },
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "携程、机核",
+     "date": "2024–2025"
+    }
+   ],
+   "far": true,
+   "name_en": "Kom Ombo Temple",
+   "see": "一座庙供两位神，左右对称；鳄鱼木乃伊博物馆",
+   "vs": "晚期神庙，有特色但只停 1 小时",
+   "group": "神庙",
+   "decision": "keep",
+   "decision_reason": "包车顺路",
+   "on_way": true
+  },
+  {
+   "id": "karnak",
+   "city": "luxor",
+   "name": "卡尔纳克神庙",
+   "lat": 25.7188,
+   "lon": 32.6573,
+   "type": "景点",
+   "tier": "hang",
+   "what": "埃及最大神庙群，巨柱大厅。",
+   "review": "中文游记几乎都评为最宏大最震撼；人多拉客多。",
+   "duration": "2–3 小时",
+   "ticket": {
+    "price": "600",
+    "currency": "EGP",
+    "estimated": false
+   },
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "知乎、携程、机核 4 篇",
+     "date": "2024–2025"
+    },
+    {
+     "platform": "Reddit",
+     "title": "r/travel 2 帖",
+     "date": "2026"
+    },
+    {
+     "platform": "小红书",
+     "status": "未读到"
+    },
+    {
+     "platform": "游记攻略",
+     "title": "exploreluxor.org、semelegantvoyage 卢克索开放时间",
+     "date": "2027-11-21"
+    }
+   ],
+   "hours": "冬季约 06:30–17:30，最后售票约 16:30（各来源不一致）",
+   "name_en": "Karnak Temple",
+   "see": "古埃及最大的神庙群，134 根巨柱的柱厅",
+   "vs": "新王国神庙，全程必去",
+   "group": "神庙",
+   "decision": "keep",
+   "decision_reason": "用户 11/21 定"
+  },
+  {
+   "id": "luxortemple",
+   "city": "luxor",
+   "name": "卢克索神庙",
+   "lat": 25.6995,
+   "lon": 32.6391,
+   "type": "景点",
+   "tier": "top",
+   "what": "市区神庙，晚上有灯光。",
+   "review": "傍晚到夜间口碑最好。",
+   "duration": "1–1.5 小时",
+   "ticket": {
+    "price": "500",
+    "currency": "EGP",
+    "estimated": true
+   },
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "知乎、携程",
+     "date": "2025"
+    },
+    {
+     "platform": "Reddit",
+     "title": "r/EgyptTravelTips",
+     "date": "2025"
+    },
+    {
+     "platform": "游记攻略",
+     "title": "exploreluxor.org、semelegantvoyage 卢克索开放时间",
+     "date": "2027-11-21"
+    }
+   ],
+   "hours": "06:00 起，最后入场 19:00（官方文物网站，2027-11-21 经搜索转引）；另有来源说冬季开到 21:00",
+   "name_en": "Luxor Temple",
+   "see": "市中心神庙，晚上打灯；狮身人面像大道连卡尔纳克",
+   "vs": "和卡尔纳克同类但小，看夜景才值",
+   "group": "神庙",
+   "decision": "keep",
+   "decision_reason": "放 11/30 傍晚（推荐，待你确认）"
+  },
+  {
+   "id": "balloon",
+   "city": "luxor",
+   "name": "日出热气球",
+   "lat": 25.703,
+   "lon": 32.596,
+   "type": "体验",
+   "tier": "top",
+   "what": "日出时从西岸升空。",
+   "review": "坐过的人都推荐；凌晨起，只飞约 40 分钟。",
+   "duration": "约 3 小时含接送",
+   "ticket": {
+    "price": "100–130",
+    "currency": "USD",
+    "estimated": true
+   },
+   "tips": "只看不坐：气球在西岸起飞，东岸临河、朝西的酒店房间或天台可能看到（推断，订酒店时用\"balloon view\"查点评核实）",
+   "sources": [
+    {
+     "platform": "Pure Nile Tours",
+     "title": "热气球价格 2026",
+     "url": "https://pureniletours.com/luxor-hot-air-balloon/",
+     "date": "2026"
+    },
+    {
+     "platform": "Reddit",
+     "title": "r/travel 3 帖",
+     "date": "2025"
+    }
+   ],
+   "name_en": "Luxor hot air balloon",
+   "decision": "keep",
+   "decision_reason": "只看不坐，在酒店看（用户 11/21 定）"
+  },
+  {
+   "id": "kings",
+   "city": "luxor",
+   "name": "帝王谷",
+   "lat": 25.7402,
+   "lon": 32.6014,
+   "type": "景点",
+   "tier": "top",
+   "what": "法老墓群，普通票含 3 座墓。",
+   "review": "壁画鲜艳；塞提一世墓被评为最好。",
+   "duration": "2–3 小时",
+   "ticket": {
+    "price": "750 + 塞提一世墓 2,000",
+    "currency": "EGP",
+    "estimated": false
+   },
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "知乎、携程、机核",
+     "date": "2024–2025"
+    },
+    {
+     "platform": "Reddit",
+     "title": "r/egyptology",
+     "date": "2025"
+    }
+   ],
+   "name_en": "Valley of the Kings",
+   "see": "新王国法老墓，普通票含 3 座墓",
+   "vs": "塞提一世墓另付 EGP 2,000，口碑最好",
+   "decision": "tbd",
+   "decision_reason": "用户 11/22：可能不去，先待定；不去时 11/29 只看西岸哈布城、哈特谢普苏特神庙、门农巨像"
+  },
+  {
+   "id": "habu",
+   "city": "luxor",
+   "name": "哈布城",
+   "lat": 25.7195,
+   "lon": 32.601,
+   "type": "景点",
+   "tier": "top",
+   "what": "拉美西斯三世祭庙，浮雕色彩好。",
+   "review": "被称为最被低估：色彩最好、游客极少。",
+   "duration": "1 小时",
+   "ticket": {
+    "price": "300",
+    "currency": "EGP",
+    "estimated": true
+   },
+   "sources": [
+    {
+     "platform": "Reddit",
+     "title": "r/ancientegypt 多帖",
+     "date": "2024–2026"
+    }
+   ],
+   "name_en": "Medinet Habu",
+   "see": "拉美西斯三世葬祭庙，壁画颜色保存最好",
+   "vs": "被称为最被低估，游客少",
+   "group": "神庙",
+   "decision": "keep",
+   "decision_reason": "草稿"
+  },
+  {
+   "id": "hatshepsut",
+   "city": "luxor",
+   "name": "哈特谢普苏特神庙",
+   "lat": 25.738,
+   "lon": 32.6065,
+   "type": "景点",
+   "tier": "good",
+   "what": "依山崖的三层台阶神庙。",
+   "review": "外观宏伟，内部一般。",
+   "duration": "1 小时",
+   "plan": "可选",
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "机核、携程",
+     "date": "2024–2025"
+    }
+   ],
+   "name_en": "Temple of Hatshepsut",
+   "see": "女法老的三层阶梯平台，靠着悬崖",
+   "vs": "外形独特，里面一般；时间紧先砍它",
+   "group": "神庙",
+   "decision": "keep",
+   "decision_reason": "草稿；累了先砍"
+  },
+  {
+   "id": "memnon",
+   "city": "luxor",
+   "name": "门农巨像",
+   "lat": 25.7206,
+   "lon": 32.6105,
+   "type": "景点",
+   "tier": "npc",
+   "what": "路边两座巨大坐像。",
+   "review": "看一眼就够。",
+   "duration": "10 分钟",
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "知乎、机核",
+     "date": "2024–2025"
+    }
+   ],
+   "name_en": "Colossi of Memnon",
+   "decision": "keep",
+   "decision_reason": "路过停 10 分钟",
+   "on_way": true
+  },
+  {
+   "id": "gouna_town",
+   "city": "gouna",
+   "name": "埃尔古纳小镇",
+   "lat": 27.398,
+   "lon": 33.68,
+   "type": "海边",
+   "tier": "none",
+   "what": "泻湖、码头、步行街。",
+   "review": "本次没查测评。",
+   "sources": []
+  },
+  {
+   "id": "hrg",
+   "city": "hurghada",
+   "name": "赫尔格达机场 HRG",
+   "lat": 27.1783,
+   "lon": 33.7994,
+   "type": "机场",
+   "tier": "none",
+   "what": "赫尔格达机场。",
+   "review": "离埃尔古纳约 30 分钟。",
+   "sources": []
+  },
+  {
+   "id": "inside_pyramid",
+   "city": "cairo",
+   "name": "进胡夫金字塔内部",
+   "type": "体验",
+   "tier": "la",
+   "review": "通道窄闷，墓室是空的。",
+   "sources": [
+    {
+     "platform": "Reddit",
+     "title": "r/travel 2 帖",
+     "date": "2025–2026"
+    }
+   ],
+   "decision": "cut",
+   "decision_reason": "评为拉完了：门票贵，里面只有窄通道和空墓室"
+  },
+  {
+   "id": "camel",
+   "city": "cairo",
+   "name": "吉萨骑骆驼 / 马车",
+   "type": "体验",
+   "tier": "la",
+   "review": "先说 one dollar 再加价。",
+   "sources": [
+    {
+     "platform": "中文游记",
+     "title": "知乎、携程 2 篇",
+     "date": "2025"
+    },
+    {
+     "platform": "Reddit",
+     "title": "r/Egypt 新闻帖评论等 2 帖",
+     "date": "2026"
+    }
+   ],
+   "decision": "cut",
+   "decision_reason": "评为拉完了：拉客、临时加价多"
+  },
+  {
+   "id": "shops",
+   "city": null,
+   "name": "香精 / 纸莎草 / 雪花石膏店",
+   "type": "体验",
+   "tier": "la",
+   "review": "导游回扣店。",
+   "sources": [
+    {
+     "platform": "Reddit",
+     "title": "r/askegypt 等",
+     "date": "2024–2026"
+    }
+   ],
+   "decision": "cut",
+   "decision_reason": "评为拉完了：回扣购物店"
+  },
+  {
+   "id": "asw_station",
+   "city": "aswan",
+   "name": "阿斯旺火车站",
+   "lat": 24.0947,
+   "lon": 32.9047,
+   "type": "车站",
+   "tier": "none",
+   "what": "卧铺火车和普通火车在这里上下车",
+   "review": "未调研",
+   "sources": []
+  },
+  {
+   "id": "nubian_museum",
+   "city": "aswan",
+   "name": "努比亚博物馆",
+   "lat": 24.079,
+   "lon": 32.889,
+   "type": "景点",
+   "tier": "none",
+   "what": "努比亚文化和阿布辛贝搬迁的来龙去脉",
+   "review": "未调研",
+   "sources": [],
+   "decision": "cut",
+   "decision_reason": "和方尖碑二选一，选了方尖碑"
+  },
+  {
+   "id": "obelisk",
+   "city": "aswan",
+   "name": "未完成方尖碑",
+   "lat": 24.0773,
+   "lon": 32.8975,
+   "type": "景点",
+   "tier": "none",
+   "what": "采石场里裂开没完工的巨型方尖碑",
+   "review": "未调研",
+   "sources": [],
+   "decision": "keep",
+   "decision_reason": "11/28 菲莱后顺路（用户 11/22 定）",
+   "on_way": true
+  },
+  {
+   "id": "souq",
+   "city": "aswan",
+   "name": "阿斯旺集市",
+   "lat": 24.0925,
+   "lon": 32.9015,
+   "type": "景点",
+   "tier": "none",
+   "what": "香料、努比亚手工艺，晚上逛",
+   "review": "未调研",
+   "sources": [],
+   "decision": "keep",
+   "decision_reason": "11/26 晚上到阿斯旺后逛"
+  },
+  {
+   "id": "nobles",
+   "city": "aswan",
+   "name": "贵族墓",
+   "lat": 24.1035,
+   "lon": 32.8888,
+   "type": "景点",
+   "tier": "none",
+   "what": "西岸山上的古王国贵族墓，坐船过去",
+   "review": "未调研",
+   "sources": [],
+   "decision": "cut",
+   "decision_reason": "阿斯旺只有一个白天给了阿布辛贝；口碑没查"
+  },
+  {
+   "id": "highdam",
+   "city": "aswan",
+   "name": "阿斯旺大坝",
+   "lat": 23.9706,
+   "lon": 32.8778,
+   "type": "景点",
+   "tier": "none",
+   "what": "20 世纪的大坝，常和菲莱神庙一起去",
+   "review": "未调研",
+   "sources": [],
+   "decision": "cut",
+   "decision_reason": "阿斯旺只有一个白天给了阿布辛贝；口碑没查"
+  },
+  {
+   "id": "edfu",
+   "city": "aswan",
+   "far": true,
+   "name": "埃德夫神庙",
+   "lat": 24.9779,
+   "lon": 32.8734,
+   "type": "景点",
+   "tier": "none",
+   "what": "希腊人统治时期修的荷鲁斯神庙，屋顶都在，保存最完整",
+   "review": "未调研",
+   "ticket": {
+    "price": "550",
+    "currency": "EGP",
+    "estimated": true
+   },
+   "sources": [
+    {
+     "platform": "聚合平台",
+     "title": "AAA TripCanvas 包车挂单里的门票价",
+     "date": "2027-11-21"
+    }
+   ],
+   "name_en": "Temple of Edfu",
+   "vs": "晚期三座里保存最完整，屋顶都在",
+   "see": "荷鲁斯神庙，整座几乎完好",
+   "group": "神庙",
+   "decision": "keep",
+   "decision_reason": "包车顺路",
+   "on_way": true
+  },
+  {
+   "id": "giftun",
+   "city": "hurghada",
+   "name": "出海浮潜一日游（吉夫通岛）",
+   "lat": 27.2,
+   "lon": 33.95,
+   "type": "体验",
+   "tier": "none",
+   "what": "坐船去吉夫通岛一带，2–3 个浮潜点 + 岛上沙滩，含午餐，部分套餐含半潜船",
+   "duration": "7–9 小时，含酒店接送",
+   "ticket": {
+    "price": "45–55",
+    "currency": "USD",
+    "estimated": true
+   },
+   "review": "未调研",
+   "tips": "风大可能取消；容易晕船的提前吃药",
+   "sources": [
+    {
+     "platform": "聚合平台",
+     "title": "Expedia 吉夫通岛浮潜 + 半潜船挂单",
+     "date": "2027-11-21"
+    }
+   ],
+   "name_en": "Giftun Island snorkeling trip",
+   "decision": "keep",
+   "decision_reason": "12/2 出海（推荐）"
+  },
+  {
+   "id": "housereef",
+   "city": "hurghada",
+   "name": "酒店门口浮潜",
+   "lat": 26.985,
+   "lon": 33.9,
+   "type": "体验",
+   "tier": "none",
+   "what": "带珊瑚礁的酒店从沙滩或栈桥下水（马卡迪湾一带最好）",
+   "duration": "1–2 小时",
+   "review": "未调研",
+   "sources": [
+    {
+     "platform": "游记攻略",
+     "title": "Routri 红海度假区对比",
+     "date": "2027-11-21"
+    }
+   ],
+   "decision": "keep",
+   "decision_reason": "度假酒店门口浮潜"
+  },
+  {
+   "id": "rooftop7000",
+   "city": "cairo",
+   "name": "Rooftop 7000（Great Pyramid Inn 屋顶）",
+   "name_en": "Rooftop 7000, Great Pyramid Inn",
+   "lat": 29.9786,
+   "lon": 31.1386,
+   "type": "餐厅",
+   "tier": "none",
+   "see": "屋顶正对金字塔，日落时太阳落在金字塔后面，天黑后能看到声光秀",
+   "vs": "三家里价格适中，有最低消费",
+   "ticket": {
+    "price": "700–900（最低消费，按晚不同）",
+    "currency": "EGP",
+    "estimated": true
+   },
+   "review": "点评说景色和日落好（未读到小红书）",
+   "decision": "keep",
+   "decision_reason": "推荐：日落晚饭首选（坐标为大致位置）",
+   "sources": [
+    {
+     "platform": "网页",
+     "title": "Wanderlog：Rooftop 7000",
+     "url": "https://wanderlog.com/place/details/7019220/rooftop-7000",
+     "date": "2027-11-22"
+    },
+    {
+     "platform": "网页",
+     "title": "Headout：Rooftop7000 晚餐",
+     "url": "https://www.headout.com/dining/giza-dinner-with-pyramid-views-at-great-pyramid-inn-rooftop7000-with-hotel-transfers-e-57527/",
+     "date": "2027-11-22"
+    }
+   ]
+  },
+  {
+   "id": "bestview",
+   "city": "cairo",
+   "name": "Best View Pyramids Hotel 屋顶",
+   "name_en": "Best View Pyramids Hotel rooftop",
+   "lat": 29.9775,
+   "lon": 31.14,
+   "type": "餐厅",
+   "tier": "none",
+   "see": "屋顶餐厅兼酒吧，正对狮身人面像和金字塔",
+   "vs": "最随意，穿着不讲究",
+   "review": "未调研",
+   "decision": "cut",
+   "decision_reason": "日落晚饭定 Rooftop 7000",
+   "sources": [
+    {
+     "platform": "网页",
+     "title": "Rooftop Guide：Best View Pyramids Hotel",
+     "url": "https://www.therooftopguide.com/rooftop-bars-in-cairo/best-view-pyramids-hotel.html",
+     "date": "2027-11-22"
+    }
+   ]
+  },
+  {
+   "id": "khufus",
+   "city": "cairo",
+   "name": "Khufu's",
+   "name_en": "Khufu's Restaurant",
+   "lat": 29.979,
+   "lon": 31.1395,
+   "type": "餐厅",
+   "tier": "none",
+   "see": "高原边上近距离看金字塔的现代埃及菜",
+   "vs": "2026 年 World's 50 Best 中东北非最佳餐厅；最贵，要提前订",
+   "review": "未调研价格和营业时间",
+   "decision": "cut",
+   "decision_reason": "日落晚饭定 Rooftop 7000",
+   "sources": [
+    {
+     "platform": "网页",
+     "title": "World's 50 Best：Khufu's",
+     "url": "https://www.theworlds50best.com/restaurants/best-in-middle-east-and-north-africa/the-list/Khufus.html",
+     "date": "2027-11-22"
+    }
+   ]
+  },
+  {
+   "id": "fishawy",
+   "city": "cairo",
+   "name": "El Fishawy 咖啡馆",
+   "name_en": "El-Fishawy Café",
+   "lat": 30.0476,
+   "lon": 31.2621,
+   "type": "餐厅",
+   "tier": "none",
+   "see": "哈利利市场里 200 多年的老咖啡馆，镜子、铜灯、薄荷茶",
+   "vs": "老开罗氛围最浓的一站",
+   "review": "未调研",
+   "decision": "keep",
+   "decision_reason": "11/25 晚上逛哈利利市场时坐坐",
+   "tips": "营业时间说法不一（24 小时 / 12:30–01:00），晚上去基本都开",
+   "sources": [
+    {
+     "platform": "网页",
+     "title": "Wikipedia：El-Fishawy Café",
+     "url": "https://en.wikipedia.org/wiki/El-Fishawy_Caf%C3%A9",
+     "date": "2027-11-22"
+    }
+   ]
+  },
+  {
+   "id": "cavechurch",
+   "city": "cairo",
+   "name": "洞穴教堂（圣西蒙修道院）",
+   "name_en": "Cave Church, Monastery of St. Simon the Tanner",
+   "lat": 30.0322,
+   "lon": 31.278,
+   "type": "景点",
+   "tier": "none",
+   "see": "凿在穆卡塔姆山崖里的大型科普特教堂，岩壁浮雕，要穿过垃圾城",
+   "vs": "开罗少见的基督教和平民社区景观；和城堡离得近",
+   "duration": "1–2 小时",
+   "review": "未调研",
+   "decision": "tbd",
+   "decision_reason": "用户 11/22 想去；15:00 航班下与老埃及博物馆二选一，待处理（坐标为大致位置）",
+   "tips": "开放时间约早上到日落，会因礼拜调整；周五可能有大型礼拜，出发前问酒店或司机",
+   "sources": [
+    {
+     "platform": "网页",
+     "title": "AAA TripCanvas：洞穴教堂",
+     "url": "https://aaa.com/tripcanvas/attraction/cave-church-(st.-simon-the-tanner-monastery)-VA22472",
+     "date": "2027-11-22"
+    }
+   ]
+  },
+  {
+   "id": "sphinxavenue",
+   "city": "luxor",
+   "name": "狮身人面像大道",
+   "name_en": "Avenue of Sphinxes",
+   "lat": 25.7005,
+   "lon": 32.64,
+   "type": "景点",
+   "tier": "none",
+   "see": "连接卡尔纳克和卢克索神庙、约 2.7 公里的石像大道",
+   "vs": "不单独安排，卢克索神庙门口就能看到一段",
+   "review": "未调研",
+   "decision": "keep",
+   "decision_reason": "顺路看：11/29 傍晚去卢克索神庙时顺带看门口那段",
+   "sources": [],
+   "on_way": true
+  },
+  {
+   "id": "alazhar",
+   "city": "cairo",
+   "name": "爱资哈尔清真寺",
+   "name_en": "Al-Azhar Mosque",
+   "lat": 30.0457,
+   "lon": 31.2627,
+   "type": "景点",
+   "tier": "none",
+   "see": "千年清真寺和大学，庭院和宣礼塔",
+   "vs": "在哈利利市场正对面，晚上逛市场时看外观",
+   "review": "未调研",
+   "decision": "keep",
+   "decision_reason": "顺路看：11/25 晚逛哈利利市场时顺路看外观",
+   "on_way": true,
+   "sources": []
+  },
+  {
+   "id": "mosque_ali",
+   "city": "cairo",
+   "name": "穆罕默德·阿里清真寺",
+   "name_en": "Mosque of Muhammad Ali",
+   "lat": 30.0287,
+   "lon": 31.2599,
+   "type": "景点",
+   "tier": "none",
+   "see": "城堡里的大清真寺，奥斯曼式圆顶，能俯瞰全城",
+   "vs": "在萨拉丁城堡里，买城堡门票就能进",
+   "review": "未调研",
+   "decision": "keep",
+   "decision_reason": "顺路看：11/26 上午逛城堡时顺带看；周五中午礼拜时可能暂停参观",
+   "on_way": true,
+   "sources": []
+  },
+  {
+   "id": "elephantine",
+   "city": "aswan",
+   "name": "象岛",
+   "name_en": "Elephantine Island",
+   "lat": 24.087,
+   "lon": 32.886,
+   "type": "景点",
+   "tier": "none",
+   "see": "河心岛，有努比亚村落和古神庙遗址",
+   "vs": "坐帆船时从旁边经过",
+   "review": "未调研",
+   "decision": "keep",
+   "decision_reason": "顺路看：11/27 帆船日落时顺路看",
+   "on_way": true,
+   "sources": []
+  },
+  {
+   "id": "kitchener",
+   "city": "aswan",
+   "name": "基奇纳岛植物园",
+   "name_en": "Kitchener's Island (Aswan Botanical Garden)",
+   "lat": 24.093,
+   "lon": 32.887,
+   "type": "景点",
+   "tier": "none",
+   "see": "河心岛上的植物园",
+   "vs": "坐帆船时从旁边经过，不上岛",
+   "review": "未调研",
+   "decision": "keep",
+   "decision_reason": "顺路看：11/27 帆船日落时顺路看",
+   "on_way": true,
+   "sources": []
+  }
+ ],
+ "transport": [
+  {
+   "id": "out",
+   "from": "迪拜 DXB",
+   "to": "开罗 CAI",
+   "date": "2027-11-24",
+   "mode": "飞机",
+   "carrier": "阿联酋航空 3L431 直飞",
+   "depart": "18:30",
+   "arrive": "20:45",
+   "price": "往返实付 AED 2,433.44 / 2 人（含 3% 手续费 70.88）",
+   "selected": true,
+   "sources": [
+    {
+     "platform": "阿联酋航空 官网",
+     "title": "DXB⇄CAI 2 人往返汇总页 Total all inclusive",
+     "date": "2027-11-21"
+    }
+   ],
+   "kind": "international",
+   "price_grade": "official",
+   "price_history": [
+    {
+     "at": "11/21 下午",
+     "price": "AED 1,383.75 / 人（按 1 人查）"
+    },
+    {
+     "at": "11/21 21:50",
+     "price": "AED 2,662.94 / 2 人"
+    }
+   ],
+   "booked": "EXAMPLE-AA"
+  },
+  {
+   "id": "back",
+   "from": "开罗 CAI",
+   "to": "迪拜 DXB",
+   "date": "2027-12-04",
+   "mode": "飞机",
+   "carrier": "阿联酋航空 3L425 直飞",
+   "depart": "02:55",
+   "arrive": "08:05",
+   "price": "见去程（往返票）",
+   "selected": true,
+   "sources": [
+    {
+     "platform": "阿联酋航空 官网",
+     "title": "DXB⇄CAI 2 人往返汇总页 Total all inclusive",
+     "date": "2027-11-21"
+    }
+   ],
+   "kind": "international",
+   "price_grade": "official",
+   "price_history": [
+    {
+     "at": "11/21 下午",
+     "price": "AED 1,383.75 / 人（按 1 人查）"
+    },
+    {
+     "at": "11/21 21:50",
+     "price": "AED 2,662.94 / 2 人"
+    }
+   ],
+   "booked": "EXAMPLE-AA"
+  },
+  {
+   "id": "cai_asw_ms",
+   "from": "开罗 CAI",
+   "to": "阿斯旺 ASW",
+   "date": "2027-11-26",
+   "mode": "飞机",
+   "carrier": "直飞（航司订前看清）",
+   "depart": "18:20",
+   "arrive": "19:40",
+   "price": "AED 576 / 2 人（含税）",
+   "note": "同晚还有 19:40→21:00 AED 510 / 2 人；选早一班，次日 03:30 拼团去阿布辛贝能多睡一个多小时",
+   "sources": [
+    {
+     "platform": "Google Flights",
+     "title": "CAI→ASW 11/26 单程 2 人",
+     "date": "2027-11-22"
+    }
+   ],
+   "selected": false,
+   "kind": "intercity",
+   "from_city": "cairo",
+   "to_city": "aswan",
+   "price_grade": "platform"
+  },
+  {
+   "id": "cai_asw_morning",
+   "from": "开罗 CAI",
+   "to": "阿斯旺 ASW",
+   "date": "2027-11-26",
+   "mode": "飞机",
+   "carrier": "Nile Air / Nesma 直飞",
+   "depart": "06:35",
+   "arrive": "08:00",
+   "price": "AED 361 / 2 人（含税）",
+   "note": "最便宜，但要放弃 11/27 开罗市区那一天",
+   "sources": [
+    {
+     "platform": "Google Flights",
+     "title": "CAI→ASW 11/26 单程 2 人",
+     "date": "2027-11-22"
+    }
+   ],
+   "kind": "intercity",
+   "from_city": "cairo",
+   "to_city": "aswan",
+   "price_grade": "platform"
+  },
+  {
+   "id": "cai_asw_train",
+   "from": "吉萨火车站",
+   "to": "阿斯旺火车站",
+   "date": "2027-11-26",
+   "mode": "卧铺火车",
+   "carrier": "Abela 卧铺（原 Watania）",
+   "depart": "19:20",
+   "arrive": "次日 07:20",
+   "price": "约 USD 240 / 双人包厢（含晚餐早餐）",
+   "estimated": true,
+   "note": "省一晚酒店；但 11/28 早上 7 点多才到，阿布辛贝当天凌晨出发就赶不上",
+   "sources": [
+    {
+     "platform": "12go",
+     "title": "Giza→Aswan 卧铺车快照（2026-05）",
+     "date": "2027-11-21"
+    },
+    {
+     "platform": "seat61",
+     "title": "Cairo to Luxor & Aswan by sleeper train",
+     "date": "2027-11-21"
+    }
+   ],
+   "kind": "intercity",
+   "from_city": "cairo",
+   "to_city": "aswan",
+   "price_grade": "listing"
+  },
+  {
+   "id": "asw_lxr_car",
+   "from": "阿斯旺",
+   "to": "卢克索",
+   "date": "2027-11-28",
+   "mode": "包车",
+   "carrier": "私人包车，途经康翁波、埃德夫神庙",
+   "depart": "约 11:00（看完菲莱）",
+   "arrive": "约 17:30（估计）",
+   "price": "约 USD 250 / 车起（不含门票）",
+   "estimated": true,
+   "note": "纯开车约 3 小时 20 分钟、242 km；门票另付：埃德夫 EGP 550、康翁波 EGP 450 / 人；Booking 9.4 分包车：只接送约 AED 669 / 2 人，全包 AED 1,183（11/27 05:00 前免费取消）；与拼车二选一待定",
+   "sources": [
+    {
+     "platform": "聚合平台",
+     "title": "AAA TripCanvas、Daytrip 阿斯旺⇄卢克索包车挂单",
+     "date": "2027-11-21"
+    }
+   ],
+   "selected": null,
+   "kind": "intercity",
+   "from_city": "aswan",
+   "to_city": "luxor",
+   "price_grade": "listing",
+   "via": [
+    "komombo",
+    "edfu"
+   ]
+  },
+  {
+   "id": "asw_lxr_shared",
+   "from": "阿斯旺",
+   "to": "卢克索",
+   "date": "2027-11-28",
+   "mode": "拼车小巴",
+   "carrier": "拼车团，途经康翁波、埃德夫神庙",
+   "depart": "早上接人（时间固定）",
+   "arrive": "下午到卢克索",
+   "price": "约 USD 40–75 / 人（AED 290–550 / 2 人，多数不含门票）",
+   "estimated": true,
+   "note": "Tripadvisor 拼车团 USD 39.60/人（3 条评价）、USD 68–75/人；GetYourGuide 同类 USD 132/人起；发车时间固定，可能和 11/28 早上菲莱冲突；与包车二选一待定",
+   "sources": [
+    {
+     "platform": "Tripadvisor",
+     "title": "Share tour Aswan to Luxor with Kom Ombo & Edfu",
+     "url": "https://www.tripadvisor.com/AttractionProductReview-g294204-d33303867",
+     "date": "2027-11-22"
+    }
+   ],
+   "kind": "intercity",
+   "from_city": "aswan",
+   "to_city": "luxor",
+   "price_grade": "listing",
+   "via": [
+    "komombo",
+    "edfu"
+   ]
+  },
+  {
+   "id": "asw_lxr_train",
+   "from": "阿斯旺火车站",
+   "to": "卢克索火车站",
+   "date": "2027-11-28",
+   "mode": "火车",
+   "carrier": "埃及国铁",
+   "depart": "待查",
+   "arrive": "约 3 小时 15 分钟后",
+   "price": "约 USD 39 起 / 人",
+   "estimated": true,
+   "note": "便宜，但中途两座神庙看不了；常晚点",
+   "sources": [
+    {
+     "platform": "聚合平台",
+     "title": "Daytrip、12go 阿斯旺⇄卢克索火车",
+     "date": "2027-11-21"
+    }
+   ],
+   "kind": "intercity",
+   "from_city": "aswan",
+   "to_city": "luxor",
+   "price_grade": "listing"
+  },
+  {
+   "id": "lxr_gouna_car",
+   "from": "卢克索",
+   "to": "赫尔格达",
+   "date": "2027-11-30",
+   "mode": "包车",
+   "carrier": "私人接送",
+   "depart": "白天",
+   "arrive": "约 4–4.5 小时后",
+   "price": "USD 170–312 / 车",
+   "estimated": true,
+   "note": "跨省要通行许可，提前约 24 小时办，司机负责；接送一般只在白天 06:00–18:00；终点改为赫尔格达一带（11/21），价格沿用卢克索→埃尔古纳的挂单价，待核实",
+   "sources": [
+    {
+     "platform": "聚合平台",
+     "title": "Lokalee、Daytrip、12go 卢克索⇄埃尔古纳接送",
+     "date": "2027-11-21"
+    }
+   ],
+   "selected": null,
+   "kind": "intercity",
+   "from_city": "luxor",
+   "to_city": "hurghada",
+   "price_grade": "listing"
+  },
+  {
+   "id": "lxr_gouna_bus",
+   "from": "卢克索",
+   "to": "赫尔格达",
+   "date": "2027-11-30",
+   "mode": "大巴",
+   "carrier": "Go Bus",
+   "depart": "09:30（Super Go D）",
+   "arrive": "约 13:30（预计）",
+   "price": "EGP 300 / 人（EGP 600 / 2 人，约 AED 41）",
+   "estimated": false,
+   "note": "11/30 Go Bus 卢克索站（东岸）→赫尔格达站：08:00 EGP 500、09:00 Elite Business EGP 600、09:30 EGP 300、14:30、19:30；信用卡买的票可在发车前 4 小时网上取消，扣票价 10%；误车不退；从西岸酒店要先过河到东岸车站（打车约 30 分钟），到赫尔格达站后打车去万豪",
+   "sources": [
+    {
+     "platform": "Go Bus 官网",
+     "title": "Luxor→Hurghada 2027-11-30 班次",
+     "url": "https://go-bus.com/en",
+     "date": "2027-11-23"
+    }
+   ],
+   "kind": "intercity",
+   "from_city": "luxor",
+   "to_city": "hurghada",
+   "price_grade": "platform",
+   "selected": true
+  },
+  {
+   "id": "hrg_cai_1535",
+   "from": "赫尔格达 HRG",
+   "to": "开罗 CAI",
+   "date": "2027-12-03",
+   "mode": "飞机",
+   "carrier": "Air Cairo 直飞",
+   "depart": "15:35",
+   "arrive": "17:15",
+   "price": "AED 552 / 2 人（AED 276/人，含税）",
+   "note": "推荐：比 23:10 只贵 AED 24 / 2 人，比 21:35 便宜 AED 336；12:00 退房后去机场正好；到开罗后余量约 9 小时（T3 落地，阿联酋航空 一般在 T1，坐机场摆渡车）；行李额以下单页为准",
+   "sources": [
+    {
+     "platform": "Google Flights",
+     "title": "HRG→CAI 12/3 单程",
+     "date": "2027-11-23"
+    }
+   ],
+   "selected": null,
+   "kind": "intercity",
+   "from_city": "hurghada",
+   "to_city": "cairo",
+   "price_grade": "platform"
+  },
+  {
+   "id": "hrg_cai_2135",
+   "from": "赫尔格达 HRG",
+   "to": "开罗 CAI",
+   "date": "2027-12-03",
+   "mode": "飞机",
+   "carrier": "埃及航空直飞",
+   "depart": "21:35",
+   "arrive": "22:50",
+   "price": "AED 886 / 2 人（AED 443/人，含税）",
+   "note": "余量约 3 小时；比 15:35 贵 AED 330 / 2 人",
+   "sources": [
+    {
+     "platform": "Google Flights",
+     "title": "HRG→CAI 12/3 单程",
+     "date": "2027-11-22"
+    }
+   ],
+   "selected": null,
+   "kind": "intercity",
+   "from_city": "hurghada",
+   "to_city": "cairo",
+   "price_grade": "platform"
+  },
+  {
+   "id": "hrg_cai_2310",
+   "from": "赫尔格达 HRG",
+   "to": "开罗 CAI",
+   "date": "2027-12-03",
+   "mode": "飞机",
+   "carrier": "Air Cairo SM47",
+   "depart": "23:10",
+   "arrive": "00:15（12/4）",
+   "price": "EGP 7,797.40 / 2 人（约 AED 532，含税）",
+   "sources": [
+    {
+     "platform": "Air Cairo 官网",
+     "title": "订单 EXAMPLE-AC2 确认页",
+     "date": "2027-11-23"
+    },
+    {
+     "platform": "Flightera",
+     "title": "SM47 2026-10/11 记录",
+     "url": "https://www.flightera.net/en/flight/Air+Cairo-Hurghada-Cairo/SM47/Nov-2026",
+     "date": "2027-11-23"
+    }
+   ],
+   "kind": "intercity",
+   "from_city": "hurghada",
+   "to_city": "cairo",
+   "price_grade": "platform",
+   "selected": true,
+   "status": "booked"
+  },
+  {
+   "id": "hrg_auh",
+   "from": "赫尔格达 HRG",
+   "to": "迪拜 DXB",
+   "date": "2027-12-03",
+   "mode": "飞机",
+   "carrier": "没有直飞，最快经开罗转",
+   "depart": "05:00",
+   "arrive": "15:10",
+   "price": "AED 2,253 / 2 人起",
+   "note": "不划算：比开罗往返 + 红海飞开罗贵",
+   "sources": [
+    {
+     "platform": "Google Flights",
+     "title": "HRG→DXB 12/3 单程 2 人",
+     "date": "2027-11-21"
+    }
+   ],
+   "kind": "international",
+   "price_grade": "platform"
+  },
+  {
+   "id": "abs_car",
+   "from": "阿斯旺",
+   "to": "阿布辛贝（当天往返）",
+   "date": "2027-11-27",
+   "mode": "包车",
+   "carrier": "私人包车，只要司机",
+   "depart": "约 06:00",
+   "arrive": "约 16:00 回到阿斯旺",
+   "price": "约 USD 112–199 / 车（不含门票）",
+   "estimated": true,
+   "note": "单程约 3.5–4 小时、约 280 km；出发时间自己定，能多睡两小时；门票 EGP 750 / 人另付",
+   "sources": [
+    {
+     "platform": "聚合平台",
+     "title": "Expedia、AAA TripCanvas 阿斯旺⇄阿布辛贝包车挂单",
+     "date": "2027-11-21"
+    }
+   ],
+   "kind": "excursion",
+   "city": "aswan",
+   "place": "abusimbel",
+   "price_grade": "listing"
+  },
+  {
+   "id": "abs_bus",
+   "from": "阿斯旺",
+   "to": "阿布辛贝（当天往返）",
+   "date": "2027-11-27",
+   "mode": "拼车大巴团",
+   "carrier": "当地旅行社拼团，酒店接",
+   "depart": "约 03:30–04:00",
+   "arrive": "约 14:00 回到阿斯旺",
+   "price": "AED 477.44 / 2 人（含门票、导游、接送）",
+   "estimated": true,
+   "sources": [
+    {
+     "platform": "聚合平台",
+     "title": "Expedia、AAA TripCanvas 拼团挂单",
+     "date": "2027-11-21"
+    }
+   ],
+   "kind": "excursion",
+   "city": "aswan",
+   "place": "abusimbel",
+   "price_grade": "official",
+   "selected": true,
+   "booked": true
+  },
+  {
+   "id": "abs_flight",
+   "from": "阿斯旺 ASW",
+   "to": "阿布辛贝 ABS",
+   "date": "2027-11-27",
+   "mode": "飞机",
+   "carrier": "埃及航空",
+   "depart": "—",
+   "arrive": "—",
+   "price": "11/28 当天没有往返航班；11/27、11/29 当天往返 AED 1,859 / 2 人",
+   "note": "日期对不上，而且贵",
+   "sources": [
+    {
+     "platform": "Google Flights",
+     "title": "ASW⇄ABS 11/28 当天往返 2 人",
+     "date": "2027-11-21"
+    }
+   ],
+   "kind": "excursion",
+   "city": "aswan",
+   "place": "abusimbel",
+   "price_grade": "platform"
+  },
+  {
+   "id": "cai_asw_ac1500",
+   "kind": "intercity",
+   "from_city": "cairo",
+   "to_city": "aswan",
+   "from": "开罗 CAI",
+   "to": "阿斯旺 ASW",
+   "date": "2027-11-26",
+   "mode": "飞机",
+   "carrier": "Air Cairo 直飞",
+   "depart": "15:00",
+   "arrive": "16:20",
+   "price": "AED 571 / 2 人（Air Cairo 官网，EGP 8,374；含税）",
+   "price_grade": "official",
+   "selected": null,
+   "note": "每人含 1 件随身行李 + 第 1 件托运行李免费（Google Flights 显示）；第三方 MakeMyTrip AED 542 / Opodo 552 更便宜一点，但改签退票要找平台；2027-11-22 改选 18:20",
+   "sources": [
+    {
+     "platform": "Google Flights",
+     "title": "CAI→ASW 11/26 单程 2 人",
+     "date": "2027-11-22"
+    }
+   ],
+   "price_history": [
+    {
+     "at": "11/22 上午",
+     "price": "AED 576 / 2 人（Google 列表价）"
+    },
+    {
+     "at": "11/22",
+     "price": "AED 571 / 2 人（官网）"
+    }
+   ]
+  },
+  {
+   "id": "cai_asw_ac1820",
+   "kind": "intercity",
+   "from_city": "cairo",
+   "to_city": "aswan",
+   "date": "2027-11-26",
+   "depart": "18:20",
+   "arrive": "19:40",
+   "mode": "飞机",
+   "from": "开罗 CAI T3",
+   "to": "阿斯旺 ASW",
+   "price": "EGP 8,373.40 / 2 人（Air Cairo 埃及站，Special 档）",
+   "price_grade": "official",
+   "selected": true,
+   "booked": true
+  }
+ ],
+ "stays": [
+  {
+   "id": "hrg_marriott",
+   "city": "hurghada",
+   "name": "赫尔格达万豪海滩度假村（12/1–12/3）",
+   "nights": 3,
+   "cash_price": "约 USD 318 / 3 晚（万豪官网，2027-11-22，未确认含税）",
+   "points_price": "1 张房晚券 + 42,500 积分（已订，确认号 EXAMPLE-MR0）",
+   "rating": "万豪官网 4.4（1,460 条）",
+   "selected": true,
+   "sources": [
+    {
+     "platform": "万豪官网",
+     "title": "Hurghada Marriott Beach Resort",
+     "url": "https://www.marriott.com/en-us/hotels/hrgeg-hurghada-marriott-beach-resort/overview/",
+     "date": "2027-11-22"
+    }
+   ],
+   "note": "已订 确认号 示例，44,000 积分，11/24 23:59 前可免费取消；升级券暂时无可选房型"
+  },
+  {
+   "id": "cai_crypt",
+   "city": "cairo",
+   "name": "Pyramids Crypt Hotel（11/24，金字塔区）",
+   "nights": 1,
+   "cash_price": "两人含早约 AED 116（Booking 2027-11-22）",
+   "rating": "Booking 9.6（664），干净 9.6；Google 4.9（250）",
+   "selected": true,
+   "sources": [
+    {
+     "platform": "Booking.com",
+     "title": "Pyramids Crypt Hotel",
+     "url": "https://www.booking.com/hotel/eg/pyramids-crypt.html",
+     "date": "2027-11-22"
+    }
+   ],
+   "note": "已订，确认号 示例；到店付 USD 30.43（约 AED 112）；随时免费取消；离狮身人面像约 560 米"
+  },
+  {
+   "id": "cai_holysheet",
+   "city": "cairo",
+   "name": "① Holy Sheet Plus（11/25 推荐）",
+   "nights": 1,
+   "cash_price": "两人含早含税 AED 314，可免费取消（Booking 2027-11-22）",
+   "rating": "Booking 9.4（1,384），干净 9.6；173 人说房间一尘不染",
+   "selected": null,
+   "sources": [
+    {
+     "platform": "Booking.com",
+     "title": "① Holy Sheet Plus（11/25 推荐）",
+     "url": "https://www.booking.com/hotel/eg/holy-sheet-plus.html",
+     "date": "2027-11-22"
+    },
+    {
+     "platform": "Trip.com",
+     "title": "开业年份",
+     "date": "2027-11-22"
+    }
+   ],
+   "note": "2025 年开业；离解放广场约 660 米；屋顶早餐；41 人说能听到街上车声；不是四星"
+  },
+  {
+   "id": "cai_malak",
+   "city": "cairo",
+   "name": "② Malak Palace（11/25，要四星选它）",
+   "nights": 1,
+   "cash_price": "两人含早含税 AED 268，可免费取消（Booking 2027-11-22）",
+   "rating": "Booking 8.6（185），干净 9.0；47 人说房间新翻修、干净",
+   "selected": null,
+   "sources": [
+    {
+     "platform": "Booking.com",
+     "title": "② Malak Palace（11/25，要四星选它）",
+     "url": "https://www.booking.com/hotel/eg/malak-palace-cairo.html",
+     "date": "2027-11-22"
+    },
+    {
+     "platform": "Trip.com",
+     "title": "开业年份",
+     "date": "2027-11-22"
+    }
+   ],
+   "note": "2026 年开业，四星；离解放广场约 640 米；5 人说浴室小、淋浴漏水；点评少于 300 条"
+  },
+  {
+   "id": "cai_steig_tahrir",
+   "city": "cairo",
+   "name": "③ Steigenberger El Tahrir（11/25，求稳）",
+   "nights": 1,
+   "cash_price": "两人含早含税 AED 1,193，可免费取消（Booking 2027-11-22）",
+   "rating": "Booking 9.3（11,027），干净 9.5",
+   "selected": null,
+   "sources": [
+    {
+     "platform": "Booking.com",
+     "title": "③ Steigenberger El Tahrir（11/25，求稳）",
+     "url": "https://www.booking.com/hotel/eg/steigenberger-el-tahrir.html",
+     "date": "2027-11-22"
+    },
+    {
+     "platform": "Trip.com",
+     "title": "开业年份",
+     "date": "2027-11-22"
+    }
+   ],
+   "note": "2016–2017 年开业，四星；离解放广场约 270 米；138 人说夜里能听到车声和喇叭"
+  },
+  {
+   "id": "asw_obelisk",
+   "city": "aswan",
+   "name": "Obelisk Nile Hotel（东岸滨河大道，省事）",
+   "nights": 2,
+   "cash_price": "两晚含早含税约 AED 1,076（Booking 2027-11-22）",
+   "rating": "Booking 8.7（1,848），干净 8.8",
+   "selected": null,
+   "sources": [
+    {
+     "platform": "Booking.com",
+     "title": "Obelisk Nile Hotel（东岸滨河大道，省事）",
+     "url": "https://www.booking.com/hotel/eg/pyramisa-isis-corniche-aswan-resort.html",
+     "date": "2027-11-22"
+    }
+   ],
+   "note": "东岸河边，近集市和渡口；266 人夸位置，120 人夸河景和泳池；不用坐船"
+  },
+  {
+   "id": "asw_laterrace",
+   "city": "aswan",
+   "name": "La Terrace（象岛，干净又点评多）",
+   "nights": 2,
+   "cash_price": "两晚含早含税约 AED 611（Booking 2027-11-22）",
+   "rating": "Booking 9.7（778），干净 9.7",
+   "selected": null,
+   "sources": [
+    {
+     "platform": "Booking.com",
+     "title": "La Terrace（象岛，干净又点评多）",
+     "url": "https://www.booking.com/hotel/eg/la-terrace.html",
+     "date": "2027-11-22"
+    }
+   ],
+   "note": "象岛，离渡口步行很近，安静、看尼罗河；凌晨去阿布辛贝要酒店安排船"
+  },
+  {
+   "id": "asw_kafana",
+   "city": "aswan",
+   "name": "Kafana Guest House Nile View（象岛，会安排早船）",
+   "nights": 2,
+   "cash_price": "两晚含早含税约 AED 344（Booking 2027-11-22）",
+   "rating": "Booking 9.7（281），干净 9.7",
+   "selected": null,
+   "sources": [
+    {
+     "platform": "Booking.com",
+     "title": "Kafana Guest House Nile View（象岛，会安排早船）",
+     "url": "https://www.booking.com/hotel/eg/kafana-guest-house-nile-view.html",
+     "date": "2027-11-22"
+    }
+   ],
+   "note": "主人会安排接船、凌晨打包早餐，适合 03:30 去阿布辛贝"
+  },
+  {
+   "id": "asw_masa",
+   "city": "aswan",
+   "name": "Masa Nubian House（象岛，最干净）",
+   "nights": 2,
+   "cash_price": "两晚含早含税约 AED 266（Booking 2027-11-22）",
+   "rating": "Booking 9.9（210），干净 9.9",
+   "selected": null,
+   "sources": [
+    {
+     "platform": "Booking.com",
+     "title": "Masa Nubian House（象岛，最干净）",
+     "url": "https://www.booking.com/hotel/eg/basmatic-sailing-boat.html",
+     "date": "2027-11-22"
+    }
+   ],
+   "note": "主人在渡口接人、帮拿行李；点评 210 条偏少"
+  },
+  {
+   "id": "lxr_pharaohs",
+   "city": "luxor",
+   "name": "Pharaohs Guest House（西岸）",
+   "nights": 2,
+   "cash_price": "AED 287.07（两晚含早含税，Booking 最晚 11/25 扣款）",
+   "rating": "Booking 8.9（162），干净 9.3",
+   "selected": true,
+   "sources": [
+    {
+     "platform": "Booking.com",
+     "title": "Pharaohs Guest House",
+     "url": "https://www.booking.com/hotel/eg/pharaohs-guest-house-lqrn.html",
+     "date": "2027-11-22"
+    }
+   ],
+   "note": "已订，确认号 示例；11/27 前免费取消；近渡口，去东岸坐渡船"
+  },
+  {
+   "id": "cai_marriott",
+   "name": "开罗万豪 Cairo Marriott（扎马雷克，11/25）",
+   "city": "cairo",
+   "selected": true,
+   "note": "已订 确认号 示例；房晚券 + 4,000 分；套房升级申请 pending；M Club 酒廊（金卡会员可进）"
+  },
+  {
+   "id": "hrg_lazur",
+   "name": "Lazur Sea & City（赫尔格达，11/30，暂定未订）",
+   "city": "hurghada",
+   "selected": null,
+   "sources": [
+    {
+     "platform": "Booking.com",
+     "title": "Lazur Sea & City Apartment's - El Hadaba",
+     "url": "https://www.booking.com/hotel/eg/lazur-apartments-hurghada1.html",
+     "date": "2027-11-23"
+    }
+   ],
+   "note": "暂定（用户 2027-11-23），还没订。一居室公寓一楼含早 AED 153（城景 AED 182–184）；订后取消扣 50%；离万豪约 1.5 km，市中心，屋顶海景早餐；临主路吵。备选能免费取消：Rivoli Suites 约 AED 189"
+  },
+  {
+   "id": "asw_wooriduri",
+   "name": "Woori Duri 公寓（阿斯旺东岸，11/26–29，暂定未订）",
+   "city": "aswan",
+   "selected": null,
+   "note": "暂定（用户 2027-11-23），还没订。两晚 AED 382，不含早，不能退；订好后填进 EXAMPLE-GYG 接人地点"
+  }
+ ],
+ "todo": [
+  {
+   "item": "打印往返机票和酒店订单（落地签可能查）"
+  },
+  {
+   "item": "换美元现金：签证每人 USD 30"
+  },
+  {
+   "item": "阿联酋航空 回程在线值机",
+   "due": "2027-12-02T02:55+02:00"
+  }
+ ],
+ "window": {
+  "holiday": "原假期 11/27（六）– 12/5（日）",
+  "leave": "见各组合",
+  "note": "回程 12/4 凌晨 02:55：12/3 晚上在开罗机场等；周六周日在家",
+  "options": [
+   {
+    "label": "周四去，周六凌晨回",
+    "out": "11/25（四）18:30 3L431",
+    "back": "12/4（六）02:55 3L425",
+    "total": "AED 2,662.94 / 2 人",
+    "grade": "official",
+    "checked": "11/21 21:50",
+    "nights": "8 晚",
+    "leave": "周四下午 + 周五",
+    "seats": "按 9 人搜单价不变：便宜档至少 9 座",
+    "chosen": false
+   },
+   {
+    "label": "周三去，周六凌晨回",
+    "out": "11/24（三）18:30 3L431",
+    "back": "12/4（六）02:55 3L425",
+    "total": "AED 2,362.56 / 2 人",
+    "grade": "official",
+    "checked": "11/22",
+    "nights": "9 晚",
+    "leave": "周三下午 + 周四 + 周五",
+    "seats": "按 9 人搜单价 603 → 636：便宜档不足 9 座",
+    "note": "多住一晚开罗酒店约 AED 110–320，净省约 AED 0–190",
+    "chosen": true
+   },
+   {
+    "label": "周四去，周六晚回",
+    "out": "11/25（四）18:30",
+    "back": "12/4（六）21:35 3L432",
+    "total": "约 AED 3,230 / 2 人",
+    "grade": "official",
+    "nights": "9 晚",
+    "leave": "周四下午 + 周五",
+    "seats": "回程按 9 人搜 862 → 900",
+    "note": "按官网单程价相加，未进汇总页；不用在开罗机场熬夜",
+    "chosen": false
+   },
+   {
+    "label": "周五去，周六晚回",
+    "out": "11/26（五）18:30",
+    "back": "12/4（六）21:35",
+    "total": "约 AED 3,844 / 2 人",
+    "grade": "official",
+    "nights": "8 晚",
+    "leave": "不请假",
+    "note": "按官网单程价相加",
+    "chosen": false
+   },
+   {
+    "label": "中转多哈或安曼玩一天",
+    "out": "迪拜 → 开罗单程",
+    "back": "开罗 → 多哈 / 安曼 → 迪拜",
+    "total": "比现在多约 AED 2,300–2,540 / 2 人",
+    "grade": "platform",
+    "checked": "11/21",
+    "nights": "多 1 天在中转城市",
+    "leave": "不请假",
+    "note": "另加一晚酒店；Google Flights 单程价",
+    "chosen": false
+   }
+  ]
+ },
+ "pick": {
+  "window": "11/27（六）– 12/5（日），12/6 周一上班；12/1–12/2 阿联酋国庆，海湾近程航线涨价",
+  "note": "机票为每人经济舱往返最低价，2027-11-21 Google Flights 实查；预算除机票外均为估算（1 AED ≈ ¥1.94，汇率为假设）；签证按中国护照推断，待你确认",
+  "candidates": [
+   {
+    "id": "egy",
+    "name": "埃及",
+    "lat": 30.04,
+    "lon": 31.24,
+    "days": "8 天",
+    "dates": "推荐 11/25（四）23:50 走，12/5 凌晨 02:55 回（12/4 玩满一整天），请 11/26 一天假；11/25 晚订金字塔区便宜酒店",
+    "why": "金字塔、卢克索神庙、阿布辛贝都是世界级古迹，红海可以收尾看海；之前已调研过一轮，可直接复用",
+    "flight": "阿联酋航空 官网往返含税总价（每人，Basic 档，含 20/30kg 托运）：周四 23:50 去：回 12/4 02:55 1,283｜12/4 21:35 1,569｜12/5 02:55 1,653（推荐）｜12/5 21:35 1,983。周四 18:30 去：1,384｜1,688｜1,772｜2,092。周五 23:50 去：1,580｜1,828｜1,950｜2,287。周五 18:30 去：1,679｜1,925｜2,046｜2,366。周六 23:50 去：1,216｜1,464｜1,586｜1,914。周六 18:30 去：1,289｜1,537｜1,659｜1,989。沙迦出发（阿联酋航空 官网含税总价，每人）：周四 19:50 去 + 12/4 22:55 回 1,468；周四 21:50 + 12/4 22:55 1,483；周五 08:40 + 12/4 22:55 1,551；周六 19:50/21:50 + 12/4 22:55 1,426；另加地面交通：阿联酋航空 官网接驳列表里没有迪拜⇄沙迦线；公交 117 路迪拜⇄沙迦 Al Jubail 约 AED 33、2 小时 45 分（第三方，末班 20:00 或 23:30 说法不一），再打车到沙迦机场，往返估约 AED 110/人。迪拜出发 Google Flights 最低直飞往返 AED 1,950，比迪拜贵，未深查",
+    "budget": "经济档约 ¥12,500 / 人（机票 ¥2,600 + 国内段 ¥1,500 + 地面 ¥8,400）；舒适档约 ¥18,000",
+    "season": "开罗白天约 20℃，卢克索约 26℃，早晚凉，晴",
+    "visa": "落地签 USD 25（多数来源一致，非官方页）",
+    "cost": "城市间跨度大，要坐一段国内航班加两段长途包车；景区揽客多",
+    "chosen": true,
+    "sources": [
+     {
+      "platform": "阿联酋航空 官网",
+      "title": "DXB⇄CAI 往返，11/25、11/26、11/27 去 × 12/4、12/5 回，每个组合选 Basic 后读汇总页含税总价",
+      "url": "https://www.emirates.com",
+      "date": "2027-11-21"
+     },
+     {
+      "platform": "entrybrief",
+      "url": "https://entrybrief.com/cn-passport/eg/",
+      "date": "2027-11-21"
+     },
+     {
+      "platform": "埃及行程 trip.json",
+      "title": "地面花费沿用 11/20 预算卡",
+      "date": "2027-11-20"
+     },
+     {
+      "platform": "Google Hotels",
+      "title": "金字塔区 11/25–11/26 一晚：Best View Pyramids AED 50（4.3，2.5K 条）、Royal Great Pyramid Inn AED 112（4.5，200 条）、Giza Pyramids Inn AED 112（4.6，184 条）",
+      "date": "2027-11-21"
+     },
+     {
+      "platform": "阿联酋航空 官网",
+      "title": "SHJ⇄CAI 往返，11/25、11/26、11/27 去 × 12/4、12/5 回",
+      "date": "2027-11-21"
+     },
+     {
+      "platform": "Property Finder / Gulf News / 阿联酋航空 官网接驳页",
+      "title": "117 路公交与 阿联酋航空 接驳线路（官网未列迪拜⇄沙迦）",
+      "url": "https://www.propertyfinder.ae/blog/al-jubail-bus-station/",
+      "date": "2027-11-21"
+     }
+    ]
+   },
+   {
+    "id": "lka",
+    "name": "斯里兰卡",
+    "lat": 7.29,
+    "lon": 80.63,
+    "days": "9 天",
+    "dates": "11/27 – 12/5（12/4 回不便宜）",
+    "why": "狮子岩、康提、茶园火车、南部海边，节奏最松；包车带司机便宜",
+    "flight": "直飞 AED 1,943（11/27–12/5 与 12/4 同价）；11/26 走转机 2 次 AED 1,810，不值",
+    "budget": "经济档约 ¥8,800 / 人（机票 ¥3,800 + 地面 ¥5,000）；舒适档约 ¥12,000",
+    "season": "西南海岸进入旱季，约 30℃，午后可能有阵雨；东海岸是雨季",
+    "visa": "免费 ETA，须出发前在 eta.gov.lk 申请；有商业网站称免费期到 11/23，未核实",
+    "cost": "山区路慢，景点之间车程长；12 月初还在雨季尾巴",
+    "chosen": false,
+    "sources": [
+     {
+      "platform": "Google Flights",
+      "title": "DXB⇄CMB 11/27–12/5、11/27–12/4、11/26–12/5",
+      "date": "2027-11-21"
+     },
+     {
+      "platform": "斯里兰卡移民局",
+      "url": "https://www.immigration.gov.lk/content/files/visa/Free%20Tourist%20Visas%20for%20Nationals%20of%2040%20Selected%20Countries.pdf",
+      "date": "2027-11-21"
+     }
+    ]
+   },
+   {
+    "id": "jor",
+    "name": "约旦",
+    "lat": 30.33,
+    "lon": 35.44,
+    "days": "7 天",
+    "dates": "11/27 – 12/4",
+    "why": "佩特拉、瓦迪拉姆沙漠露营、死海漂浮，7 天自驾刚好；9 天偏长",
+    "flight": "12/4 回直飞 AED 1,690（转机 1,540）；12/5 回直飞 AED 1,958",
+    "budget": "经济档约 ¥9,500 / 人（机票 ¥3,300 + 约旦通票、租车、住宿、吃 ¥6,200）；舒适档约 ¥13,500",
+    "season": "安曼、佩特拉白天约 14℃，夜里 5℃ 左右；沙漠夜冷，亚喀巴约 23℃",
+    "visa": "多数来源说可落地签，个别说须提前办电子签；买约旦通票并住满 3 晚可免签证费",
+    "cost": "冬天偏冷；自驾为主，不开车就要包车，花费上去",
+    "chosen": false,
+    "sources": [
+     {
+      "platform": "Google Flights",
+      "title": "DXB⇄AMM 11/27–12/5、11/27–12/4、11/26–12/5",
+      "date": "2027-11-21"
+     },
+     {
+      "platform": "entrybrief",
+      "url": "https://entrybrief.com/cn-passport/jo/",
+      "date": "2027-11-21"
+     }
+    ]
+   },
+   {
+    "id": "uzb",
+    "name": "乌兹别克斯坦",
+    "lat": 39.65,
+    "lon": 66.96,
+    "days": "8 天",
+    "dates": "11/26 晚 – 12/5",
+    "why": "撒马尔罕、布哈拉、希瓦丝路古城，高铁串联，最便宜",
+    "flight": "直飞 AED 1,807；提前到 11/26（周五）晚走 AED 1,657，若周五能请假",
+    "budget": "经济档约 ¥8,000 / 人（机票 ¥3,400 + 地面 ¥4,600）；舒适档约 ¥11,000",
+    "season": "塔什干、撒马尔罕白天约 8℃，夜里接近 0℃",
+    "visa": "中国护照免签 30 天（乌外交部，2025-06 起）",
+    "cost": "冬季冷、日照短；直飞每天一班，到达是凌晨",
+    "chosen": false,
+    "sources": [
+     {
+      "platform": "Google Flights",
+      "title": "DXB⇄TAS 11/27–12/5、11/26–12/5",
+      "date": "2027-11-21"
+     },
+     {
+      "platform": "乌兹别克斯坦外交部",
+      "url": "https://gov.uz/en/mfa/news/view/53659",
+      "date": "2027-11-21"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -13,6 +13,12 @@ TRIP = ("trip", "#8A5A00", ' stroke-dasharray="3 5"')
 W, PAD = 760, 60
 
 
+def _d(s):
+    """YYYY-MM-DD → M/D，地图上的标签短一点。"""
+    s = str(s or "")
+    return f"{int(s[5:7])}/{int(s[8:10])}" if len(s) == 10 and s[4] == "-" else s
+
+
 def render(trip, cache):
     cities = sorted([c for c in trip.get("cities", []) if c.get("order") is not None and "lat" in c], key=lambda c: c["order"])
     if len(cities) < 2:
@@ -26,7 +32,7 @@ def render(trip, cache):
         if x.get("kind") == "intercity" and x.get("from_city") in C and x.get("to_city") in C:
             a, b = C[x["from_city"]], C[x["to_city"]]
             sty = MODE.get(x.get("mode"), ROAD)
-            legs.append(((a["lat"], a["lon"]), (b["lat"], b["lon"]), sty, f'{x.get("date", "")} {x.get("mode", "")}'.strip()))
+            legs.append(((a["lat"], a["lon"]), (b["lat"], b["lon"]), sty, f'{_d(x.get("date"))} {x.get("mode", "")}'.strip()))
     for x in trip.get("transport", []):            # 一日游：选中的，或还没选时任取一个候选画成"待定"
         if x.get("kind") == "excursion" and x.get("place") in P and x.get("city") in C and "lat" in P[x["place"]]:
             key = (x["city"], x["place"])
@@ -35,7 +41,7 @@ def render(trip, cache):
             chosen = next((y for y in trip["transport"] if y.get("kind") == "excursion" and y.get("place") == x["place"] and y.get("selected")), None)
             a, p = C[x["city"]], P[x["place"]]
             legs.append(((a["lat"], a["lon"]), (p["lat"], p["lon"]), TRIP,
-                         f'{x.get("date", "")} {(chosen or {}).get("mode", "")}当天往返{"" if chosen else "（待定）"}'.strip(), key))
+                         f'{_d(x.get("date"))} {(chosen or {}).get("mode", "")}当天往返{"" if chosen else "（待定）"}'.strip(), key))
     nodes = [(c["name"].split(" ")[0] + (f'（{c["nights"]} 晚）' if c.get("nights") else ""), c["lat"], c["lon"], True) for c in cities]
     nodes += [(P[l[4][1]]["name"].replace("神庙", ""), P[l[4][1]]["lat"], P[l[4][1]]["lon"], False) for l in legs if len(l) > 4]
 
@@ -97,7 +103,7 @@ def render(trip, cache):
                  f'<text x="{lx+62}" y="{y+5}" font-size="13.5" fill="#16302E">{names[kind]}</text>')
     for i, x in enumerate(ends):
         y = 32 + 24 * len(used) + 6 + 20 * i
-        o.append(f'<text x="{lx+12}" y="{y}" font-size="12.5" fill="#5B6E6B">{_esc(x.get("date", ""))} {_esc(x.get("depart", ""))} '
+        o.append(f'<text x="{lx+12}" y="{y}" font-size="12.5" fill="#5B6E6B">{_esc(_d(x.get("date")))} {_esc(x.get("depart", ""))} '
                  f'{_esc(x.get("from", ""))} → {_esc(x.get("to", ""))}</text>')
     o.append(f'<text x="{W-8}" y="{H-8}" text-anchor="end" font-size="11" fill="#5B6E6B" stroke="#fff" stroke-width="3" paint-order="stroke">© OpenStreetMap contributors</text></svg>')
     return "\n".join(o)
