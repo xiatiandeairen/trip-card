@@ -9,6 +9,8 @@ from pathlib import Path
 
 import sharemap as SM
 
+SM.REUSE = 64
+
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W = 1080
 MAP = (0, 0, 984, 620)
@@ -78,7 +80,7 @@ def day_map(pts, legs, cache):
     lat0 = sum(p[2] for p in near) / len(near)
     k = math.cos(math.radians(lat0))
     xs, ys = [p[3] * k for p in near], [p[2] for p in near]
-    span = max(max(xs) - min(xs), max(ys) - min(ys), 0.018)
+    span = max(max(xs) - min(xs), max(ys) - min(ys), 0.018 if len(near) > 1 else 0.06)   # 只有一个点时多带点周边
     m = 120
     s = min((mw - 2 * m) / max(max(xs) - min(xs), span * 0.6), (mh - 2 * m) / max(max(ys) - min(ys), span * 0.6))
     cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
@@ -234,7 +236,8 @@ def html(trip, d, cache):
     y, mo, dd = map(int, d["date"].split("-"))
     import datetime
     wd = "周" + WD[datetime.date(y, mo, dd).weekday()]
-    mp = f'<div class="map">{day_map(pts, legs, cache)}</div>' if pts else ""
+    # 地图至少要两个有坐标的站；只有一个点的图没有信息量，还会白等底图下载
+    mp = f'<div class="map">{day_map(pts, legs, cache)}</div>' if len([p for p in pts if not p[4]]) >= 2 else ""
     short = re.sub(r"（.*?）", "", t["name"])
     fx = t["fx"]
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body><div class="wrap">

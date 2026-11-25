@@ -22,6 +22,10 @@ def _esc(s):
     return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+REUSE = 16        # 已缓存范围最多是请求范围的几倍时直接复用；每日实用图放宽到 64（画面外的线不画，图不会膨胀）
+TIMEOUT = 90      # 单个镜像等多久；公共接口常卡住，宁可换下一个
+
+
 def _overpass(bbox, cache, what="base"):
     """取 bbox 内的水系、主干道、公园。缓存按范围命名，已缓存的大范围能覆盖时直接复用，不再请求。"""
     s, w, n, e = bbox
@@ -34,7 +38,7 @@ def _overpass(bbox, cache, what="base"):
         except ValueError:
             continue
         area = (fn - fs) * (fe - fw)
-        if fs <= s and fw <= w and fn >= n and fe >= e and area <= 16 * (n - s) * (e - w):
+        if fs <= s and fw <= w and fn >= n and fe >= e and area <= REUSE * (n - s) * (e - w):
             hits.append((area, f))                         # 只复用不太大的缓存：大范围数据会让图膨胀到几十 MB
     if hits:
         return json.loads(min(hits)[1].read_text())["elements"]
@@ -53,7 +57,7 @@ def _overpass(bbox, cache, what="base"):
         try:
             req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": q}).encode(),
                                          headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
                 f.write_bytes(r.read())
             return json.loads(f.read_text())["elements"]
         except Exception as ex:
