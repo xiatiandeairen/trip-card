@@ -150,6 +150,17 @@ details.raw summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:1
 .turn .who{font-weight:700}.turn.me .who{color:var(--accent)}
 .turn .art{display:inline-block;margin-top:4px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 6px}
 .src{font-size:12px;color:var(--faint);padding:8px 24px 18px;line-height:1.6}
+.ptable td.p-ok{color:var(--ok)}.ptable td.p-mid{color:var(--wait)}.ptable td.p-bad{color:var(--bad);font-weight:600}
+.ptable td:nth-child(2),.ptable td:nth-child(3),.ptable td:nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}
+.scam{border-top:1px solid var(--line);padding:10px 0}.scam b{font-size:15px}
+.scam dl{display:grid;grid-template-columns:72px 1fr;gap:3px 12px;margin:6px 0 0;font-size:13.5px}.scam dt{color:var(--muted)}.scam dd{margin:0}
+.steps{margin:0;padding-left:1.3em;font-size:13.5px;display:grid;gap:4px}
+.checks{list-style:none;margin:0;padding:0;font-size:13.5px;display:grid;gap:6px}
+.checks input{accent-color:var(--accent);margin-right:6px}
+.num-sel{user-select:all;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shot{margin:6px 0 14px}.shot img{display:block;max-width:100%;border-radius:8px;border:1px solid var(--line)}
+.shot figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.sect a{color:var(--local)}
 .foot{font-size:12px;color:var(--faint);margin-top:14px;line-height:1.6}
 @media (max-width:560px){.turn{grid-template-columns:1fr}.stop,.leg{grid-template-columns:1fr;gap:4px}.leg span:last-child{border:0;padding:0}}
 </style>
@@ -306,14 +317,45 @@ function issueView(id){
   return h;
 }
 
-/* ---------- carry view (filled in by later steps) ---------- */
-function carryView(k){return'<header class="dhead"><h2>'+e(k)+'</h2></header><p class="sect">这一页的内容还没有生成。</p>'}
+/* ---------- carry pages ---------- */
+function mdx(s){return e(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')}
+function cur3(v,c){if(!v)return"—";if(v.text)return mdx(v.text);if(v.gt!=null)return"&gt; "+money({amount:v.gt,currency:c});return money({lo:v.lo,hi:v.hi,currency:c})}
+function head(title,kick){return'<header class="dhead"><div class="kick">随身'+(kick?" · "+e(kick):"")+'</div><h2>'+e(title)+'</h2></header>'}
+var CARRY={
+ prices:function(c){var h=head("查价","正常 / 偏贵 / 被宰")+(c.lead?'<p class="sect">'+mdx(c.lead)+'</p>':'');
+  (c.groups||[]).forEach(function(g){h+='<div class="sect"><h4>'+e(g.group)+'</h4><div class="tscroll"><table class="ktable ptable"><thead><tr><th>项目</th><th>正常</th><th>偏贵</th><th>被宰</th><th>备注</th></tr></thead><tbody>'+
+   g.rows.map(function(r){return'<tr><td>'+e(r.item)+'</td><td class="p-ok">'+cur3(r.normal,c.currency)+'</td><td class="p-mid">'+cur3(r.high,c.currency)+'</td><td class="p-bad">'+cur3(r.rip,c.currency)+'</td><td>'+mdx(r.note||"")+'</td></tr>'}).join("")+'</tbody></table></div></div>'});
+  return h+'<p class="src">'+e(BASE)+' 是按页脚汇率算的约数。</p>'},
+ scams:function(c){var h=head("防坑","在哪出现 · 怎么认出 · 怎么应对")+(c.lead?'<p class="sect">'+mdx(c.lead)+'</p>':'');
+  (c.groups||[]).forEach(function(g){h+='<div class="sect"><h4>'+e(g.group)+'</h4>'+g.items.map(function(i){return'<div class="scam"><b>'+e(i.name)+'</b><dl><dt>在哪</dt><dd>'+mdx(i.where)+'</dd><dt>怎么认出</dt><dd>'+mdx(i.spot)+'</dd><dt>怎么应对</dt><dd>'+mdx(i.respond)+'</dd></dl></div>'}).join("")+'</div>'});
+  return h+'<p class="src"></p>'},
+ apps:function(c){var h=head("App 和订单");
+  h+='<div class="sect"><h4>要用的 App 和网站</h4><div class="tscroll"><table class="ktable"><tbody>'+c.map(function(a){return'<tr><td><b>'+e(a.use)+'</b></td><td>'+mdx(a.what)+'</td><td>'+mdx(a.note||"")+'</td></tr>'}).join("")+'</tbody></table></div></div>';
+  var bs=(D.bookings||[]).slice().sort(function(a,b){return(a.start||"").localeCompare(b.start||"")});
+  h+='<div class="sect"><h4>订单（按日期）</h4>'+bs.map(function(b){var sh=(X.shots||{})[b.id]||[];
+   return bkBar(b)+sh.map(function(x){return'<figure class="shot"><img src="'+x.src+'" alt="'+e(x.caption||b.name)+'" loading="lazy"><figcaption>'+e(x.caption||"")+'</figcaption></figure>'}).join("")}).join("")+'</div>';
+  return h+'<p class="src">截图里的 PIN 已打码；原件只在行程目录的 docs/ 里。</p>'},
+ sos:function(c){var h=head("应急","先做什么 · 找谁");
+  h+='<div class="sect"><h4>电话（可以长按复制）</h4><div class="tscroll"><table class="ktable"><tbody>'+(c.phones||[]).map(function(p){return'<tr><td><b>'+e(p.name)+'</b></td><td class="num-sel">'+e(p.number)+'</td><td>'+e(p.when||"")+'</td></tr>'}).join("")+'</tbody></table></div></div>';
+  (c.cases||[]).forEach(function(k){h+='<div class="sect"><h4>'+e(k.case)+'</h4><ol class="steps">'+k.steps.map(function(x){return'<li>'+mdx(x)+'</li>'}).join("")+'</ol></div>'});
+  return h+'<p class="src"></p>'},
+ before:function(c){var h=head("出发前","待办 · 打包 · 入境当天");
+  var rows=(X.deadlines||[]).filter(function(d){return left(d.at)}).map(function(d){return[d.at,d.text]});
+  (D.todo||[]).filter(function(t){return!t.done&&!t.due}).forEach(function(t){rows.push(["",t.item])});
+  h+='<div class="sect"><h4>待办（按截止排）</h4><ul class="checks">'+rows.map(function(r){return'<li><span class="cd'+(r[0]&&left(r[0])[1]?" red":"")+'">'+(r[0]?left(r[0])[0]:"出发前")+'</span> '+e(r[1])+'</li>'}).join("")+'</ul></div>';
+  (c.packing||[]).forEach(function(g,gi){h+='<div class="sect"><h4>打包 · '+e(g.group)+'</h4><ul class="checks">'+g.items.map(function(x,xi){var id="pk-"+gi+"-"+xi;return'<li><label><input type="checkbox" id="'+id+'" data-pk="'+id+'"> '+mdx(x)+'</label></li>'}).join("")+'</ul></div>'});
+  if((c.arrival||[]).length)h+='<div class="sect"><h4>入境当天</h4><ol class="steps">'+c.arrival.map(function(x){return'<li>'+mdx(x)+'</li>'}).join("")+'</ol></div>';
+  return h+'<p class="src">打包勾选只记在这台设备的浏览器里。</p>'}
+};
+function carryView(k){var c=(D.carry||{})[k];return c&&CARRY[k]?CARRY[k](c):head(k)+'<p class="sect">这一页还没有内容。</p>'}
+function restoreChecks(){document.querySelectorAll("[data-pk]").forEach(function(x){try{x.checked=localStorage.getItem("tc:"+D.trip.name+":"+x.id)==="1"}catch(err){}})}
+document.addEventListener("change",function(ev){var x=ev.target;if(x.matches&&x.matches("[data-pk]")){try{localStorage.setItem("tc:"+D.trip.name+":"+x.id,x.checked?"1":"0")}catch(err){}}});
 
 function show(id,nav){
   cur=id;var el=document.getElementById("detail");
   try{history.replaceState(null,"","#"+id.replace(":","-"))}catch(err){}
   el.innerHTML=id.indexOf("d:")===0?dayView(id.slice(2)):id.indexOf("i:")===0?issueView(id.slice(2)):carryView(id.slice(2));
-  renderRail();
+  renderRail();restoreChecks();
   if(nav&&matchMedia("(max-width:860px)").matches)el.scrollIntoView({block:"start"});
 }
 function start(){

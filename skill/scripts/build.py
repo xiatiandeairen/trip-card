@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """trip-card 生成脚本：读档案和 trip.json → 校验 → 推算（钱、截止、计数、完整度）→ 出地图 → 写生成物 → 行程目录自动提交。
 
-用法: build.py [行程目录] [--stage 目录] [--no-maps] [--no-commit] [--now ISO时间]
+用法: build.py [行程目录] [--stage 目录] [--sheets [天序号,...]] [--social] [--no-maps] [--no-commit] [--now ISO时间]
   不给行程目录时用 $XDG_STATE_HOME/trip-card/current 记着的当前行程；给了就把它记成当前行程。
   校验失败时打印出错字段路径、退出码 1，不写任何文件。
-  生成物写到 $XDG_CACHE_HOME/trip-card/out/<行程目录名>/：board.html（行程黑板）、board-data.json、maps/。
+  生成物写到 $XDG_CACHE_HOME/trip-card/out/<行程目录名>/：board.html（行程黑板）、board-data.json、maps/、shots/（打码后的订单截图）；
+  --sheets 时加 sheets/（每日实用图），--social 时 maps/ 里加 share-<城市>.png（社媒图）。
   --stage 目录：把 board.html 复制过去，供 Artifact 工具发布（它只读工作目录和 scratchpad）。
   行程目录是本地 git 仓库（没有就初始化，docs/ 不入库），每次成功生成后提交一次。
-只用 Python 标准库；分享版 PNG 需要本机装有 Chrome，没有时只出 SVG。
+实用图和社媒图 PNG 需要本机装有 Chrome；订单截图打码和实用图裁边需要 Pillow。
 """
 import json, sys, os, re, argparse, subprocess, shutil
 from datetime import datetime, timedelta, timezone
@@ -227,6 +228,18 @@ def validate(t):
             if go is not None and go.get("price"):
                 check_money(go["price"], sp + ".go.price", fx)
 
+    for i, b in enumerate(t.get("bookings", [])):
+        for j, sh in enumerate(b.get("shots", [])):
+            sp = f"bookings[{i}].shots[{j}]"
+            need(isinstance(sh, dict) and str(sh.get("file", "")).startswith("docs/"), sp + ".file", "截图原件放在行程目录的 docs/ 下")
+            for k, r in enumerate(sh.get("redact", [])):
+                need(isinstance(r, list) and len(r) == 4, f"{sp}.redact[{k}]", "打码框写成 [x, y, 宽, 高]（原图像素）")
+    carry = t.get("carry") or {}
+    for k in carry:
+        need(k in ("prices", "scams", "apps", "sos", "before"), f"carry.{k}", "只能是 prices、scams、apps、sos、before")
+    for gi, g in enumerate((carry.get("prices") or {}).get("groups", [])):
+        for ri, r in enumerate(g.get("rows", [])):
+            need(r.get("item"), f"carry.prices.groups[{gi}].rows[{ri}].item", "缺少项目名")
     for i, td in enumerate(t.get("todo", [])):
         p = f"todo[{i}]"
         need(td.get("item"), p + ".item", "缺少事项")
@@ -405,7 +418,7 @@ def issue_turns(tripdir):
 
 
 # ---------- 地图 ----------
-def make_maps(t, outdir):
+def make_maps(t, outdir, social=False):
     """全程路线图、每个城市的决策版和分享版地图，返回 {route, city:{id:路径}, share:{id:路径}, png:{id:路径}}（相对 outdir）。"""
     import citymap, routemap, sharemap
     d = outdir / "maps"
@@ -421,7 +434,7 @@ def make_maps(t, outdir):
         svg = citymap.render(t, c["id"], CACHE)
         if svg:
             res["city"][c["id"]] = put(f"city-{c['id']}.svg", svg)
-        svg = sharemap.render(t, c["id"], CACHE)
+        svg = sharemap.render(t, c["id"], CACHE) if social else None
         if svg:
             res["share"][c["id"]] = put(f"share-{c['id']}.svg", svg)
             if os.path.exists(CHROME):
@@ -448,11 +461,45 @@ def existing_maps(outdir):
     return res
 
 
+def redact_shots(trip, tripdir, outdir):
+    """把 docs/ 里的订单截图按 redact 框涂黑，缩到 900 宽存成 JPEG，返回 {booking id: [{src(data URI), caption}]}。
+    没装 Pillow 时不出截图（原图带 PIN，不能直接进页面）。"""
+    import base64, io
+    want = [(b["id"], sh) for b in trip.get("bookings", []) for sh in b.get("shots", [])]
+    if not want:
+        return {}
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        print("警告：没装 Pillow，订单截图没有打码，页面里先不放截图（pip install pillow）")
+        return {}
+    res, d = {}, outdir / "shots"
+    d.mkdir(parents=True, exist_ok=True)
+    for n, (bid, sh) in enumerate(want):
+        src = tripdir / sh["file"]
+        if not src.exists():
+            print(f"警告：截图 {sh['file']} 不存在，跳过")
+            continue
+        im = Image.open(src).convert("RGB")
+        dr = ImageDraw.Draw(im)
+        for x, y, w, h in sh.get("redact", []):
+            dr.rectangle([x, y, x + w, y + h], fill="#111111")
+        if im.width > 900:
+            im = im.resize((900, round(im.height * 900 / im.width)))
+        im.save(d / f"{bid}-{n}.jpg", quality=80)
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=80)
+        res.setdefault(bid, []).append({"src": "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode(),
+                                        "caption": sh.get("caption", "")})
+    return res
+
+
 def write_board(trip, derived, outdir):
     """把数据注入 board.html 模板。页面只带黑板要用的字段，地点只留名字和英文名。"""
     data = {k: trip.get(k) for k in ("trip", "issues", "bookings", "days", "todo", "carry", "publish")}
     data["places"] = [{k: p[k] for k in PLACE_KEEP if k in p} for p in trip.get("places", [])]
-    data["_"] = {k: derived[k] for k in ("now", "money", "deadlines", "counts", "gaps", "turns")}
+    data["bookings"] = [{k: v for k, v in b.items() if k != "shots"} for b in trip.get("bookings", [])]  # 只放打码后的截图
+    data["_"] = {k: derived[k] for k in ("now", "money", "deadlines", "counts", "gaps", "turns", "shots")}
     s = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = BOARD.read_text().replace("/*__DATA__*/null", s, 1)
     name = trip["trip"]["name"].replace("&", "&amp;").replace("<", "&lt;")
@@ -496,6 +543,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("trip", nargs="?")
     ap.add_argument("--stage", help="把 board.html 复制到这个目录，供发布")
+    ap.add_argument("--sheets", nargs="?", const="all", help="收口：出每日实用图（全部，或逗号分隔的天序号）")
+    ap.add_argument("--social", action="store_true", help="出社媒分享图（每个城市一张）")
     ap.add_argument("--no-maps", action="store_true", help="跳过地图（离线或只改文字时），沿用上次的图")
     ap.add_argument("--no-commit", action="store_true", help="不提交行程目录（测试样本用）")
     ap.add_argument("--now", help="当前时间，ISO 带时区（测试用；默认取系统时间）")
@@ -522,15 +571,16 @@ def main():
     outdir.mkdir(parents=True, exist_ok=True)
     if not a.no_maps:
         try:
-            make_maps(trip, outdir)
+            make_maps(trip, outdir, social=a.social)
             import citymap
             trip["_warn"] = list(citymap.WARN)
         except Exception as e:                      # 地图下载失败不挡生成
             print(f"警告：地图没生成（{e}），可稍后重跑；用 --no-maps 跳过")
     maps = existing_maps(outdir)
     gs = gaps(trip, profile, now)
+    shots = redact_shots(trip, tripdir, outdir)
     derived = {"now": now.isoformat(timespec="minutes"), "money": money(trip), "deadlines": deadlines(trip, now),
-               "counts": counts(trip), "gaps": gs, "maps": maps, "turns": turns,
+               "counts": counts(trip), "gaps": gs, "maps": maps, "turns": turns, "shots": shots,
                "profile": {k: profile.get(k) for k in ("home", "currency")}}
     (outdir / "board-data.json").write_text(json.dumps({**trip, "_": derived}, ensure_ascii=False, indent=1))
     board = write_board(trip, derived, outdir)
@@ -546,6 +596,11 @@ def main():
           f"待扣 {m['auto']['range'][0]:,.0f}；到店付 {m['venue']['range'][0]:,.0f}；还没订 {m['unbooked']['range'][0]:,.0f}–{m['unbooked']['range'][1]:,.0f}")
     for d in derived["deadlines"][:5]:
         print(f"截止：{d['at']}（还剩 {d['hours']} 小时）{d['text']}")
+    if a.sheets:
+        import daysheet
+        only = None if a.sheets == "all" else {int(x) for x in a.sheets.split(",")}
+        for f in daysheet.render_all(trip, outdir, CACHE, only):
+            print(f"实用图：{f}")
     h = None if a.no_commit else commit(tripdir, now)
     if h:
         print(f"行程目录已提交 {h}")
