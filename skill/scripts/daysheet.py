@@ -50,8 +50,8 @@ def fmt_money(m, rates, base):
 def short_leg(text):
     """站间交通文字 → 地图上的短标签：去掉图标和价格，只留方式和时长。"""
     t = re.sub(r"^[^\w一-鿿]+", "", text or "")
-    t = re.split(r"[·，,]| EGP| USD| AED", t)[0].strip()
-    return t[:14]
+    t = re.split(r"[·，,（(]| EGP| USD| AED", t)[0].strip()
+    return t[:16]
 
 
 def ne_rivers(o, X, Y, bbox, cache):
@@ -207,7 +207,8 @@ def html(trip, d, cache):
             txt = tk.get("text") or ""
             if tk.get("price") and tk["price"]["currency"] != base and "≈" not in txt:
                 txt += " ≈ " + fmt_money(tk["price"], rates, base).split("≈ ")[-1]
-            lines.append(("🎫", f'{TICKET.get(tk["status"], "")} · {txt}' + (f' · {tk["where"]}' if tk.get("where") else "")))
+            lab = TICKET.get(tk["status"], "")
+            lines.append(("🎫", (txt if txt.startswith(lab) else f"{lab} · {txt}") + (f' · {tk["where"]}' if tk.get("where") else "")))
         b = BK.get(s.get("booking"))
         if b:
             info = BOOKING[b["status"]] + " · " + b["name"]
