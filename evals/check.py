@@ -177,10 +177,16 @@ def _():
 
 @case("样本里没有真实个人信息")
 def _():
+    import hashlib
     text = "".join(p.read_text(errors="ignore") for p in (FIX).rglob("*") if p.is_file() and p.suffix in (".json", ".jsonl"))
-    for bad in ("REDACTED", "REDACTED", "REDACTED", "REDACTED", "REDACTED", "REDACTED", "REDACTED", "REDACTED",
-                "REDACTED", "REDACTED", "REDACTED", "REDACTED"):
-        assert bad not in text, bad
+    # 真实订单号、姓名、电话片段只存 sha256 前 16 位，不在仓库里留明文
+    bad = {"62688e7c7502775e", "6394ecdf003ac049", "0a5aa06a8b62b48d", "d8e44ab743813c90", "0653e8521d746733",
+           "1304e48b409767b3", "be61f6740915fc14", "526bb2f59e2f4d7d", "caff22dfb68d1d32", "8b82fdda47f14cab",
+           "c1adff28035f67f7", "f6c55a0ce33fc2c9"}
+    for n in (4, 6, 7, 8, 9, 10, 12):
+        hit = {text[i:i + n] for i in range(len(text) - n + 1)
+               if hashlib.sha256(text[i:i + n].encode()).hexdigest()[:16] in bad}
+        assert not hit, f"样本里出现了 {len(hit)} 处真实信息"
 
 
 @case("不给行程目录时用当前行程")
