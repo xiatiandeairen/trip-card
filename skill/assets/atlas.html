@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>目的地图册</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 一本邀请人出发、又照着就能用的旅行图册，安静、实用
+   IDEA: 每个目的地是一叠明信片，照片做主角，背面写清看什么、为什么值得、多久、多少钱
+   PICTURE: 开头是候选地照片拼成的拼贴墙；之后每张卡片的照片占上半部分
+   COLOUR: 白底、墨色正文；每个目的地按顺序取一种色带颜色；链接用橙红
+   TYPE: Noto Sans SC，标题 900 字重；四个字号
+   LAYOUT: 拼贴墙 + 时间表 → 一行目的地导航 → 三组目的地色带，卡片两列，手机一列 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161c);--ink:light-dark(#16212b,#e8edf2);--mute:light-dark(#5b6873,#9aa7b2);--card:light-dark(#ffffff,#18212a);--line:light-dark(#e3e8ec,#2a3540);--acc:light-dark(#c8481f,#ff8a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,-apple-system,"PingFang SC",sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:900;margin:0 0 12px;text-wrap:balance}
+h2{font-size:32px;line-height:1.1;font-weight:900;margin:0;text-wrap:balance}
+h3{font-size:21px;line-height:1.25;margin:0;font-weight:700}
+.lead{font-size:17px;max-width:62ch;color:var(--mute);margin:0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,3vw,40px);align-items:center}
+.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(90px,13vw,170px);gap:6px}
+.mosaic img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+.mosaic img:nth-child(1){grid-row:span 2}.mosaic img:nth-child(6){grid-column:span 3}
+.scroll{overflow-x:auto;display:flex;gap:8px;padding:12px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5;scrollbar-width:none}
+.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:flex;align-items:center;gap:6px}
+.scroll a i{width:10px;height:10px;border-radius:50%;display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;white-space:nowrap}
+.tablebox{overflow-x:auto;margin-top:18px}
+.group{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 8px}
+.dest{border-top:8px solid var(--c)}
+.dhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start;margin-bottom:24px}
+.dhead .en{color:var(--c);font-weight:700;font-size:14px;margin-bottom:4px}
+.facts{display:grid;gap:6px;font-size:15px}
+.facts b{display:inline-block;min-width:4.5em;color:var(--mute);font-weight:500}
+.go{margin:0;padding-left:1.1em;font-size:15px}.go li{margin:2px 0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:3/2;background:var(--line);overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cr{position:absolute;right:6px;bottom:6px;font-size:13px;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;border-radius:4px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.body .en{color:var(--mute);font-size:14px;margin-top:2px}
+.body p{margin:0}
+.why{border-left:3px solid var(--c);padding-left:10px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}
+dt{color:var(--mute)}dd{margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}
+.btn.v{background:var(--c);color:#fff;border-color:var(--c);max-width:100%}
+.btn.v span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn:focus-visible,.scroll a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cut li{margin:4px 0}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.hero,.dhead{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .2s}.card:hover{transform:translateY(-3px)}}
+</style></head><body>
+<header class="band"><div class="wrap hero">
+ <div><h1 id="title"></h1>
+ <p class="lead">每个地方只留真正好玩、好看的景点：一张照片、一段视频、看什么、为什么值得、多久、多少钱。价格写明来源和查询日期。</p></div>
+ <div class="mosaic" id="mosaic"></div>
+</div></header>
+<nav class="scroll" id="nav" aria-label="目的地"></nav>
+<section class="band" id="when"><div class="wrap"><h2>什么时候去哪</h2>
+ <div class="tablebox"><table><thead><tr><th>地方</th><th>玩几天</th><th>最佳月份</th><th>我们的时间窗口</th></tr></thead><tbody id="tb"></tbody></table></div></div></section>
+<main id="main"></main>
+<section class="band" id="cutbox"><div class="wrap"><h2>筛掉的</h2><ul class="cut" id="cut"></ul>
+<p class="note" id="foot"></p></div></section>
+<script>
+{
+const D=/*__DATA__*/null;
+const PAL=["#0e7c86","#1f5fa8","#9c2f3a","#2f7d3b","#b5602a","#1a5f9e","#6b4fa0","#8a6a1f","#2b6f8f","#c0562a","#3b6e4f","#a03c6e"];
+const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const C=D.candidates;C.forEach((c,i)=>c.color=PAL[i%PAL.length]);
+document.getElementById("title").textContent=D.title;
+const S=Object.fromEntries(C.flatMap(c=>c.spots).map(s=>[s.id,s]));
+document.getElementById("mosaic").innerHTML=((D.cover||[]).length?D.cover.map(id=>S[id]):C.map(c=>c.spots.find(s=>s.img))).filter(s=>s&&s.img).slice(0,6).map(s=>`<img src="${e(s.img)}" alt="${e(s.name)}">`).join("");
+document.getElementById("nav").innerHTML=C.map(c=>`<a href="#${e(c.id)}"><i style="background:${c.color}"></i>${e(c.name)}</a>`).join("");
+document.getElementById("tb").innerHTML=C.map(c=>`<tr><td><a href="#${e(c.id)}">${e(c.name)}</a></td><td>${e(c.days)}</td><td>${e(c.best)}</td><td>${e(c.window)}</td></tr>`).join("");
+const card=s=>`<article class="card">${s.img?`<div class="ph"><img src="${e(s.img)}" alt="${e(s.name)}" loading="lazy"><a class="cr" href="${e(s.photo.page)}">照片：${e(s.photo.author)} · ${e(s.photo.license)}</a></div>`:""}
+<div class="body"><div><h3>${e(s.name)}</h3><div class="en">${e(s.name_en)}</div></div>
+${s.see?`<p>${e(s.see)}</p>`:""}${s.vs?`<p class="why">${e(s.vs)}</p>`:""}
+<dl>${s.stay?`<dt>花多久</dt><dd>${e(s.stay)}</dd>`:""}${s.price?`<dt>多少钱</dt><dd>${e(s.price)}</dd>`:""}${s.tip?`<dt>提示</dt><dd>${e(s.tip)}</dd>`:""}</dl>
+<div class="btns">${s.video?`<a class="btn v" href="${e(s.video.url)}" title="${e(s.video.title)}">▶ <span>看视频${s.video.length?" · "+e(s.video.length):""}</span></a>`:""}<a class="btn" href="${e(s.bili)}">B 站搜</a><a class="btn" href="${e(s.wiki)}">维基百科</a></div>
+${s.video?`<div class="note">视频：${e(s.video.title)}（${e(s.video.author)}）</div>`:""}</div></article>`;
+let last=null;
+document.getElementById("main").innerHTML=C.map(c=>{const g=c.group&&c.group!==last?`<p class="group">${e(c.group)}</p>`:"";last=c.group;return `<section class="band dest" id="${e(c.id)}" style="--c:${c.color}"><div class="wrap">${g}
+<div class="dhead"><div><div class="en">${e(c.en)}</div><h2>${e(c.name)}</h2></div>
+<div class="facts">${c.days?`<div><b>玩几天</b>${e(c.days)}</div>`:""}${c.best?`<div><b>最佳</b>${e(c.best)}</div>`:""}${c.window?`<div><b>窗口</b>${e(c.window)}</div>`:""}${c.visa?`<div><b>签证</b>${e(c.visa)}</div>`:""}
+${(c.go||[]).length?`<div><b>怎么去</b><ul class="go">${c.go.map(g=>`<li>${e(g.text)}${g.url?`：<a href="${e(g.url)}">${e(g.label||"链接")}</a>`:""}</li>`).join("")}</ul></div>`:""}</div></div>
+<div class="cards">${c.spots.map(card).join("")}</div></div></section>`}).join("");
+if((D.cut||[]).length)document.getElementById("cut").innerHTML=D.cut.map(x=>`<li><b>${e(x.name)}</b>：${e(x.why)}</li>`).join("");
+else document.getElementById("cutbox").querySelector("h2").remove();
+document.getElementById("foot").textContent=`照片来自维基共享资源，按各自的许可证署名（点照片右下角看原图和作者）。视频是 YouTube 上的游客或机构视频，生成时核实可打开；B 站按钮是搜索结果页。生成于 ${D.date}。`;
+}
+</script></body></html>

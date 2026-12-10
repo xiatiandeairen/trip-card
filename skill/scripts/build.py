@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """trip-card 生成脚本：读档案和 trip.json → 校验 → 推算（钱、截止、计数、完整度）→ 出地图 → 写生成物 → 数据仓库自动提交。
 
-用法: build.py [行程目录] [--stage 目录] [--sheets [天序号,...]] [--social] [--no-maps] [--no-commit] [--now ISO时间]
+用法: build.py [行程目录] [--stage 目录] [--atlas] [--sheets [天序号,...]] [--social] [--no-maps] [--no-commit] [--now ISO时间]
   不给行程目录时用 $XDG_STATE_HOME/trip-card/current 记着的当前行程；给了就把它记成当前行程。
   校验失败时打印出错字段路径、退出码 1，不写任何文件。
   生成物写到 $XDG_CACHE_HOME/trip-card/out/<行程目录名>/：board.html（行程黑板）、board-data.json、maps/、shots/（打码后的订单截图）；
-  --sheets 时加 sheets/（每日实用图），--social 时 maps/ 里加 share-<城市>.png（社媒图）。
-  --stage 目录：把 board.html 复制过去，供 Artifact 工具发布（它只读工作目录和 scratchpad）。
+  --sheets 时加 sheets/（每日实用图），--social 时 maps/ 里加 share-<城市>.png（社媒图），
+  --atlas 时加 atlas/（目的地图册：index.html + img/，照片经 media.py 下载，读 pick 里的候选地和景点）。
+  --stage 目录：把 board.html（和 atlas/）复制过去，供 Artifact 工具发布（它只读工作目录和 scratchpad）。
   $XDG_DATA_HOME/trip-card/ 是一个 git 仓库，所有行程共用（没有就初始化，各行程的 docs/ 不入库）；每次成功生成后提交这趟行程，有远端就推送。
 实用图和社媒图 PNG 需要本机装有 Chrome；订单截图打码和实用图裁边需要 Pillow。
 """
-import json, sys, os, re, argparse, subprocess, shutil
+import json, sys, os, re, argparse, subprocess, shutil, urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -19,6 +20,7 @@ sys.path.insert(0, str(HERE))
 from paths import CACHE, data_dir, profile_path, state_dir  # noqa: E402
 
 BOARD = HERE.parent / "assets" / "board.html"
+ATLAS = HERE.parent / "assets" / "atlas.html"
 PLACE_KEEP = ("id", "name", "name_en", "city", "type")   # 黑板只用到这些，其余字段不进页面
 SCHEMA = 3
 TIERS = {"hang", "top", "good", "npc", "la", "none"}
@@ -245,7 +247,39 @@ def validate(t):
         need(td.get("item"), p + ".item", "缺少事项")
         if td.get("due"):
             ts(td["due"], p + ".due")
+    validate_pick(t.get("pick"))
     return warns
+
+
+def validate_pick(pick):
+    """选目的地阶段的候选地和景点（目的地图册的数据）。"""
+    if pick is None:
+        return
+    need(isinstance(pick, dict), "pick", "应为对象：{candidates: [...], cut: [...]}")
+    ids_of(pick.get("candidates", []), "pick.candidates")
+    seen = set()
+    for i, c in enumerate(pick.get("candidates", [])):
+        p = f"pick.candidates[{i}]"
+        need(c.get("name"), p + ".name", "缺少名称")
+        for j, g in enumerate(c.get("go", [])):
+            need(isinstance(g, dict) and g.get("text"), f"{p}.go[{j}].text", "缺少说明")
+        for j, s in enumerate(c.get("spots", [])):
+            sp = f"{p}.spots[{j}]"
+            need(isinstance(s, dict) and s.get("id") and s["id"] not in seen, sp + ".id", f"缺少或重复：{s.get('id')!r}")
+            seen.add(s["id"])
+            need(s.get("name"), sp + ".name", "缺少名称")
+            ph = s.get("photo")
+            if ph is not None:
+                need(isinstance(ph, dict) and ph.get("file") and ph.get("license"), sp + ".photo",
+                     "要写 file 和 license（照抄 media.py photos 的一行输出）")
+            v = s.get("video")
+            if v is not None:
+                need(isinstance(v, dict) and re.match(r"https://(www\.youtube\.com/watch\?v=|youtu\.be/)", v.get("url", "")),
+                     sp + ".video.url", "应为 YouTube 链接（照抄 media.py videos 的一行输出）")
+    for j, x in enumerate(pick.get("cut", [])):
+        need(isinstance(x, dict) and x.get("name") and x.get("why"), f"pick.cut[{j}]", "筛掉的要写 name 和 why")
+    for j, sid in enumerate(pick.get("cover", [])):     # 开头拼贴墙用哪几张，最多 6 张
+        need(sid in seen, f"pick.cover[{j}]", f"{sid!r} 不是 pick 里的景点 id")
 
 
 # ---------- 推算 ----------
@@ -509,6 +543,43 @@ def write_board(trip, derived, outdir):
     return out
 
 
+def write_atlas(trip, outdir, now):
+    """目的地图册：照片下载进 atlas/img/（页面只能显示自带的图），数据注入 atlas.html。返回 (目录, 警告)。"""
+    pick = trip.get("pick") or {}
+    if not pick.get("candidates"):
+        return None, ["pick.candidates 为空，没有可出的图册"]
+    import media
+    d = outdir / "atlas"
+    shutil.rmtree(d, ignore_errors=True)
+    (d / "img").mkdir(parents=True)
+    warns, cands = [], []
+    q = urllib.parse.quote
+    for c in pick["candidates"]:
+        spots = []
+        for s in c.get("spots", []):
+            s = dict(s)
+            s["bili"] = "https://search.bilibili.com/all?keyword=" + q(f"{s['name']} {s.get('name_en', '')}".strip())
+            s.setdefault("wiki", "https://en.wikipedia.org/wiki/Special:Search?search=" + q(s.get("name_en") or s["name"]))
+            if s.get("photo"):
+                try:
+                    shutil.copy(media.fetch(s["photo"]["file"]), d / "img" / f"{s['id']}.jpg")
+                    s["img"] = f"img/{s['id']}.jpg"
+                except Exception as e:  # noqa: BLE001  下载失败不挡生成，卡片先不放图
+                    warns.append(f"{s['id']} 照片没下载到（{e}）")
+            else:
+                warns.append(f"{s['id']}（{s['name']}）没有照片")
+            spots.append(s)
+        cands.append({**c, "spots": spots})
+    title = pick.get("title") or f"{trip['trip']['name']} · 目的地图册"
+    data = {"title": title, "date": now.date().isoformat(), "candidates": cands, "cut": pick.get("cut", []),
+            "cover": pick.get("cover", [])}
+    s = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    html = ATLAS.read_text().replace("/*__DATA__*/null", s, 1)
+    html = html.replace("<title>目的地图册</title>", f"<title>{title.replace('&', '&amp;').replace('<', '&lt;')}</title>", 1)
+    (d / "index.html").write_text(html)
+    return d, warns
+
+
 # ---------- git ----------
 def commit(tripdir, now):
     """在数据目录的 git 仓库里提交这趟行程的改动，有远端就推送。没变化时不提交，返回 None；否则返回 (短哈希, 推送结果)。"""
@@ -556,6 +627,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("trip", nargs="?")
     ap.add_argument("--stage", help="把 board.html 复制到这个目录，供发布")
+    ap.add_argument("--atlas", action="store_true", help="出目的地图册（读 pick 里的候选地和景点）")
     ap.add_argument("--sheets", nargs="?", const="all", help="收口：出每日实用图（全部，或逗号分隔的天序号）")
     ap.add_argument("--social", action="store_true", help="出社媒分享图（每个城市一张）")
     ap.add_argument("--no-maps", action="store_true", help="跳过地图（离线或只改文字时），沿用上次的图")
@@ -598,11 +670,22 @@ def main():
     (outdir / "board-data.json").write_text(json.dumps({**trip, "_": derived}, ensure_ascii=False, indent=1))
     board = write_board(trip, derived, outdir)
     print(f"已生成 {board}（{board.stat().st_size // 1000}KB）")
+    atlas = None
+    if a.atlas:
+        atlas, aw = write_atlas(trip, outdir, now)
+        for w in aw:
+            print("警告：" + w)
+        if atlas:
+            print(f"图册：{atlas / 'index.html'}（{len(list((atlas / 'img').glob('*.jpg')))} 张照片）")
     if a.stage:
         st = Path(a.stage).expanduser()
         st.mkdir(parents=True, exist_ok=True)
         shutil.copy(board, st / "board.html")
         print(f"已复制到 {st / 'board.html'}，发布这个文件")
+        if atlas:
+            shutil.rmtree(st / "atlas", ignore_errors=True)
+            shutil.copytree(atlas, st / "atlas")
+            print(f"图册已复制到 {st / 'atlas'}，用多文件方式发布其中的 index.html 和 img/")
     m, c = derived["money"], derived["counts"]
     print(f"计数：已订 {c['booked']} · 要处理 {c['act']} · 当地 {c['local']} · 讨论 {c['issues']}")
     print(f"钱（{m['base']}）：合计 {m['total'][0]:,.0f}–{m['total'][1]:,.0f}；已付 {m['paid']['range'][0]:,.0f}；"

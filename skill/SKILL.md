@@ -21,7 +21,7 @@ disable-model-invocation: true
 | 个人档案：出发地、护照国籍和居留、会员等级、住宿原则、默认风格、联系电话 | `$XDG_CONFIG_HOME/trip-card/profile.json`（`~/.config`） |
 | 每趟行程：`trip.json`（唯一数据源）、`issues/<议题>.jsonl`（讨论原貌）、`docs/`（原始凭证，不发布、不入库）；`$XDG_DATA_HOME/trip-card/` 是所有行程共用的一个 git 仓库，远端是私有仓库 `trip-card-data` | `$XDG_DATA_HOME/trip-card/trips/<目的地-出发日期>/`（`~/.local/share`） |
 | 当前在做哪一趟、build 日志 | `$XDG_STATE_HOME/trip-card/`（`~/.local/state`） |
-| 地图底图、全部生成物（黑板页、实用图、社媒图） | `$XDG_CACHE_HOME/trip-card/`（`~/.cache`） |
+| 地图底图、景点照片、全部生成物（黑板页、图册、实用图、社媒图） | `$XDG_CACHE_HOME/trip-card/`（`~/.cache`） |
 
 数据结构以 [assets/example.json](assets/example.json) 为准，个人档案以 [assets/profile.example.json](assets/profile.example.json) 为准；`build.py` 校验失败时会指出字段路径。
 
@@ -74,12 +74,14 @@ disable-model-invocation: true
 - 规则：会员权益、退改、签证这类规则附官方或权威出处；没有出处的标"待核实"，不写进结论。
 - 时间：截止一律写到几点、哪个时区；平台写"before 25 Nov"按当地 11/24 23:59 记。
 - 测评和各类信息从哪查、读不到时怎么降级：见 [references/sources.md](references/sources.md)。
+- 景点配图：每张照片拍的是这个景点本身，作者和许可证标在图上；视频链接点开能播。原因：自动取的第一张出现过油画、地图和雾天照。候选素材和下载用 `scripts/media.py`。
 - 产物里不写护照号、PIN、完整卡号；截图打码后才进产物，原件留在 `docs/`。
 
 ## 产物
 
-黑板、每日实用图、社媒图读同一份数据，各用各的模板，模板都在本 skill 里（`assets/board.html`、`scripts/daysheet.py`、`scripts/sharemap.py`）；随身五页的内容写在 `trip.json` 的 `carry` 里；为某一趟行程写专门的展示代码不在本 skill 的做法里，新的展示需求改模板。各自的布局和信息分层见 [references/board.md](references/board.md)。
+黑板、目的地图册、每日实用图、社媒图读同一份数据，各用各的模板，模板都在本 skill 里（`assets/board.html`、`assets/atlas.html`、`scripts/daysheet.py`、`scripts/sharemap.py`）；随身五页的内容写在 `trip.json` 的 `carry` 里；为某一趟行程写专门的展示代码不在本 skill 的做法里，新的展示需求改模板。各自的布局和信息分层见 [references/board.md](references/board.md)。
 
+- 目的地图册（可选）：选目的地时用户对候选地不熟，读完能知道每个地方长什么样、值不值得去。每个候选地只放 2～5 个多源一致推荐的景点，每个配一张实景照片和一个能播的视频，凑数的列在最后并写原因。`build.py --atlas` 生成整个目录，用多文件方式发成一个单独的链接，链接写回 `publish.atlas_url`。
 - 每次发布后的回复：第一句给结论；写明这轮改了哪条议题、黑板哪里变了、还剩哪些等用户拍。
 - 链接默认私密：用户要在页面的 Share 菜单里设置分享，别人才能打开；分享出去的版本照常显示订单信息（用户已知风险）。
 

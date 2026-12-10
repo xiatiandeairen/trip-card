@@ -2,7 +2,7 @@
 """脚本层回归检查：用 evals/fixtures 跑 build.py 和 note.py，逐条断言。不联网（--no-maps），不碰真实行程。
 用法: python3 evals/check.py        退出码 0 = 全部通过
 """
-import json, os, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -195,6 +195,53 @@ def _():
     build(tmp)
     r = subprocess.run([sys.executable, str(BUILD), "--no-maps", "--no-commit", "--now", NOW], capture_output=True, text=True, env=env(tmp))
     assert r.returncode == 0 and "egypt" in r.stdout, r.stdout + r.stderr
+
+
+def with_pick(tmp):
+    """把 example.json 的 pick 放进样本，并在缓存里预置照片，测试不联网。"""
+    from PIL import Image
+    sys.path.insert(0, str(ROOT / "skill" / "scripts"))
+    import media
+    pick = json.loads((ROOT / "skill" / "assets" / "example.json").read_text())["pick"]
+    mutate(tmp, lambda t: t.__setitem__("pick", pick))
+    md = tmp / "cache" / "trip-card" / "media"
+    md.mkdir(parents=True, exist_ok=True)
+    for c in pick["candidates"]:
+        for s in c["spots"]:
+            Image.new("RGB", (60, 40), "teal").save(md / media.local_name(s["photo"]["file"]))
+    return pick
+
+
+@case("目的地图册：每个景点一张卡，照片是页面自带的文件")
+def _():
+    chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    if not os.path.exists(chrome):
+        raise AssertionError("本机没有 Chrome，跳过不算通过")
+    tmp = fresh()
+    pick = with_pick(tmp)
+    n = sum(len(c["spots"]) for c in pick["candidates"])
+    r = build(tmp, "--atlas", "--stage", str(tmp / "stage"))
+    assert r.returncode == 0, r.stderr
+    st = tmp / "stage" / "atlas"
+    assert len(list((st / "img").glob("*.jpg"))) == n, "照片没复制全"
+    dom = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--virtual-time-budget=3000", "--dump-dom", (st / "index.html").as_uri()],
+                         capture_output=True, text=True, timeout=60).stdout
+    dom = re.sub(r"<script>.*?</script>", "", dom, flags=re.S)   # 只数渲染出来的卡片，不数脚本里的模板
+    assert dom.count('<article class="card"') == n, "卡片数不等于景点数"
+    assert not re.search(r'<img[^>]+src="https?:', dom), "页面引用了外链图片"
+    assert "youtube.com/watch" in dom and "筛掉的" in dom
+
+
+@case("图册数据：视频不是 YouTube、照片缺许可证，都报出字段路径")
+def _():
+    for fn, want in ((lambda p: p["candidates"][0]["spots"][0]["video"].__setitem__("url", "https://example.com/v"), "spots[0].video.url"),
+                     (lambda p: p["candidates"][1]["spots"][1]["photo"].pop("license"), "spots[1].photo")):
+        tmp = fresh()
+        pick = with_pick(tmp)
+        fn(pick)
+        mutate(tmp, lambda t: t.__setitem__("pick", pick))
+        r = build(tmp)
+        assert r.returncode == 1 and want in r.stderr, (want, r.stderr)
 
 
 for name, ok, msg in results:

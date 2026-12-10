@@ -23,6 +23,165 @@
  "publish": {
   "url": null
  },
+ "pick": {
+  "cover": [
+   "uzb-registan",
+   "geo-gergeti",
+   "uzb-shahizinda",
+   "geo-tbilisi"
+  ],
+  "candidates": [
+   {
+    "id": "uzb",
+    "name": "乌兹别克斯坦",
+    "en": "Uzbekistan",
+    "days": "5～8 天",
+    "best": "4 月中–5 月、9 月中–10 月",
+    "window": "10/1–10/10 ★★★★★（22/8°C 几乎不下雨） · 5 月 ★★★★ · 1 月 0°C 不去",
+    "visa": "中国护照免签 30 天（乌外交部，2025-06-01 起）",
+    "go": [
+     {
+      "text": "阿联酋航空 迪拜直飞塔什干：往返 2/7–2/11 AED 1,228（官网 2027-12-05）",
+      "url": "https://www.emirates.com",
+      "label": "阿联酋航空 官网"
+     },
+     {
+      "text": "10 月实时价",
+      "url": "https://www.google.com/travel/flights?q=Flights%20to%20TAS%20from%20DXB%20on%202027-10-02%20through%202027-10-10&curr=AED",
+      "label": "Google Flights 10/2–10/10"
+     },
+     {
+      "text": "城市间坐 Afrosiyob 高铁：塔什干→撒马尔罕约 2h20，经济舱 311,000 UZS",
+      "url": "https://kun.uz/en/news/2026/01/16/uzbekistan-railways-raises-train-fares-again-from-february-1",
+      "label": "2026-02 票价报道"
+     }
+    ],
+    "spots": [
+     {
+      "id": "uzb-registan",
+      "name": "撒马尔罕雷吉斯坦广场",
+      "name_en": "Registan",
+      "see": "三座 15–17 世纪神学院围成的广场，整面墙铺满蓝绿琉璃砖，晚上有灯光秀。",
+      "vs": "和土耳其的灰色大圆顶完全不同，更“彩”，是这趟的高潮。",
+      "stay": "白天、夜景各去一次",
+      "price": "100,000 UZS（单源）；四景联票 320,000 UZS",
+      "tip": "晚上一定再来看灯光",
+      "photo": {
+       "file": "RegistanSquare_Samarkand.jpg",
+       "author": "Registan_-_Gusjer.jpg: Gustavo Jeronimo from Aranjuez, Spain derivative work: Mr",
+       "license": "CC BY 2.0",
+       "page": "https://commons.wikimedia.org/wiki/File:RegistanSquare_Samarkand.jpg"
+      },
+      "video": {
+       "url": "https://www.youtube.com/watch?v=qlPGfVNT0dU",
+       "title": "Registan Square Light Show Samarkand 4K | Spectacular Night Show in Uzbekistan",
+       "author": "Next Travel Videos",
+       "length": "19:42"
+      },
+      "wiki": "https://en.wikipedia.org/wiki/Registan"
+     },
+     {
+      "id": "uzb-shahizinda",
+      "name": "沙赫静达陵墓群",
+      "name_en": "Shah-i-Zinda",
+      "see": "一条街两侧排满陵墓，跨越约 8 个世纪，琉璃雕花全国最精细。",
+      "vs": "很多人觉得比雷吉斯坦更美。",
+      "stay": "1.5 小时",
+      "price": "80,000 UZS（单源）",
+      "tip": "早上光线好",
+      "photo": {
+       "file": "Shah-i-Zinda,_Samarkand_(Shohi-Zinda_majmuasi,_Samarqand,_Шахи_Зинда).jpg",
+       "author": "Petar Milošević",
+       "license": "CC BY-SA 4.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Shah-i-Zinda,_Samarkand_(Shohi-Zinda_majmuasi,_Samarqand,_%D0%A8%D0%B0%D1%85%D0%B8_%D0%97%D0%B8%D0%BD%D0%B4%D0%B0).jpg"
+      },
+      "video": {
+       "url": "https://www.youtube.com/watch?v=uWG5h4SWXR8",
+       "title": "History Meets Beauty | Shah-i-Zinda | Samarkand's Crown Jewel | Places to visit in Samarkand",
+       "author": "Escape To Find Peace",
+       "length": "8:11"
+      },
+      "wiki": "https://en.wikipedia.org/wiki/Shah-i-Zinda"
+     }
+    ]
+   },
+   {
+    "id": "geo",
+    "name": "格鲁吉亚",
+    "en": "Georgia",
+    "days": "5～7 天",
+    "best": "5–6 月、9–10 月",
+    "window": "5 月 ★★★★★ · 10 月 ★★★★★（葡萄收获季） · 冬天雪山路常封",
+    "visa": "中国护照免签 30 天；2026-01-01 起必须带保额 ≥30,000 GEL 的医疗意外险",
+    "go": [
+     {
+      "text": "阿联酋航空 迪拜直飞第比利斯：单程 12/6 AED 700（官网 2027-12-05），5 月票还没放",
+      "url": "https://www.emirates.com",
+      "label": "阿联酋航空 官网"
+     },
+     {
+      "text": "10 月实时价",
+      "url": "https://www.google.com/travel/flights?q=Flights%20to%20TBS%20from%20DXB%20on%202027-10-02%20through%202027-10-10&curr=AED",
+      "label": "Google Flights 10/2–10/10"
+     }
+    ],
+    "spots": [
+     {
+      "id": "geo-gergeti",
+      "name": "卡兹别吉圣三一教堂",
+      "name_en": "Gergeti Trinity Church",
+      "see": "雪山 Kazbek 前山顶上的小教堂，格鲁吉亚最经典的画面。",
+      "vs": "这趟最值得的一天。",
+      "stay": "1 天，或在卡兹别吉住 1 晚",
+      "price": "四驱车上山约 20 GEL/人（博客）",
+      "tip": "冬天 Gudauri–Kobi 段常因雪崩封路",
+      "photo": {
+       "file": "Gergeti_Trinity_Church_09.23.jpg",
+       "author": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images",
+       "license": "CC BY 4.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church_09.23.jpg"
+      },
+      "video": {
+       "url": "https://www.youtube.com/watch?v=8L_8k5_ojMs",
+       "title": "Gergeti Trinity Church 🇬🇪 | Georgia’s Iconic Landmark | Kazbegi road trip vlog | Epic Drone Views",
+       "author": "Trippylens",
+       "length": "15:29"
+      },
+      "wiki": "https://en.wikipedia.org/wiki/Gergeti_Trinity_Church"
+     },
+     {
+      "id": "geo-tbilisi",
+      "name": "第比利斯老城 + 纳里卡拉 + 硫磺浴",
+      "name_en": "Narikala",
+      "see": "坡地老城、阳台老屋，坐缆车上山顶要塞俯瞰全城，晚上泡私人硫磺浴。",
+      "vs": "城市最有味道的部分，泡澡很放松。",
+      "stay": "1～1.5 天",
+      "price": "老城免费；缆车、硫磺浴待查",
+      "tip": "硫磺浴提前订私人浴间",
+      "photo": {
+       "file": "Narikala fortress, Tbilisi, Georgia.jpg",
+       "author": "This work is created by George Melashvili. You can redistribute it or modify it",
+       "license": "CC BY-SA 3.0",
+       "page": "https://commons.wikimedia.org/wiki/File:Narikala_fortress,_Tbilisi,_Georgia.jpg"
+      },
+      "video": {
+       "url": "https://www.youtube.com/watch?v=en0rkj4k3mA",
+       "title": "Narikala Fortress, Sulphur Baths, Leghvtakhevi Canyon, Old Tbilisi | My Travelogue Georgia - E2",
+       "author": "CSA Presents",
+       "length": "16:36"
+      },
+      "wiki": "https://en.wikipedia.org/wiki/Narikala"
+     }
+    ]
+   }
+  ],
+  "cut": [
+   {
+    "name": "乌普利斯齐赫岩城（格鲁吉亚）",
+    "why": "岩凿古城，去过卡帕多奇亚会觉得重复"
+   }
+  ]
+ },
  "issues": [
   {
    "id": "asw-lxr",
