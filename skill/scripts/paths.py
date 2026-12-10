@@ -14,8 +14,13 @@ def profile_path():
     return _xdg("XDG_CONFIG_HOME", "~/.config") / "profile.json"
 
 
+def data_dir():
+    """行程数据的根目录，也是 git 仓库的根。"""
+    return _xdg("XDG_DATA_HOME", "~/.local/share")
+
+
 def trips_dir():
-    return _xdg("XDG_DATA_HOME", "~/.local/share") / "trips"
+    return data_dir() / "trips"
 
 
 def state_dir():
