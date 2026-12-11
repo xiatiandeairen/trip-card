@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""trip-card 生成脚本：读档案和 trip.json → 校验 → 推算（钱、截止、计数、完整度）→ 出地图 → 写生成物 → 数据仓库自动提交。
+"""trip-card 生成脚本：读档案和 trip.json → 校验 → 推算（钱、截止、计数、完整度）→ 出地图 → 写生成物。
 
-用法: build.py [行程目录] [--stage 目录] [--atlas] [--sheets [天序号,...]] [--social] [--no-maps] [--no-commit] [--now ISO时间]
+用法: build.py [行程目录] [--stage 目录] [--atlas] [--sheets [天序号,...]] [--social] [--no-maps] [--now ISO时间]
   不给行程目录时用 $XDG_STATE_HOME/trip-card/current 记着的当前行程；给了就把它记成当前行程。
   校验失败时打印出错字段路径、退出码 1，不写任何文件。
   生成物写到 $XDG_CACHE_HOME/trip-card/out/<行程目录名>/：board.html（行程黑板）、board-data.json、maps/、shots/（打码后的订单截图）；
   --sheets 时加 sheets/（每日实用图），--social 时 maps/ 里加 share-<城市>.png（社媒图），
   --atlas 时加 atlas/（目的地图册：index.html + img/，照片经 media.py 下载，读 pick 里的候选地和景点）。
   --stage 目录：把 board.html（和 atlas/）复制过去，供 Artifact 工具发布（它只读工作目录和 scratchpad）。
-  $XDG_DATA_HOME/trip-card/ 是一个 git 仓库，所有行程共用（没有就初始化，各行程的 docs/ 不入库）；每次成功生成后提交这趟行程，有远端就推送。
 实用图和社媒图 PNG 需要本机装有 Chrome；订单截图打码和实用图裁边需要 Pillow。
 """
 import json, sys, os, re, argparse, subprocess, shutil, urllib.parse
@@ -580,36 +579,6 @@ def write_atlas(trip, outdir, now):
     return d, warns
 
 
-# ---------- git ----------
-def commit(tripdir, now):
-    """在数据目录的 git 仓库里提交这趟行程的改动，有远端就推送。没变化时不提交，返回 None；否则返回 (短哈希, 推送结果)。"""
-    root = data_dir()
-    try:
-        rel = str(tripdir.resolve().relative_to(root.resolve()))
-    except ValueError:
-        print(f"警告：行程目录不在 {root} 下，没有提交")
-        return None
-    g = lambda *a, **k: subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True, **k)
-    if not (root / ".git").exists():
-        g("init", "-q")
-        (root / ".gitignore").write_text("trips/*/docs/\n.DS_Store\n")
-    g("add", "-A", "--", rel, ".gitignore", *(["profile.json"] if (root / "profile.json").exists() else []))
-    if g("diff", "--cached", "--quiet").returncode == 0:
-        return None
-    r = g("commit", "-q", "-m", f"chore: snapshot {tripdir.name} {now:%Y-%m-%d %H:%M}")
-    if r.returncode:
-        print(f"警告：数据仓库提交失败（{r.stderr.strip()}）")
-        return None
-    head = g("rev-parse", "--short", "HEAD").stdout.strip()
-    if g("remote", "get-url", "origin").returncode:
-        return head, "没有远端"
-    try:
-        push = "已推送" if g("push", "-q", "-u", "origin", "HEAD", timeout=60).returncode == 0 else "推送失败"
-    except subprocess.TimeoutExpired:
-        push = "推送超时"
-    return head, push if push == "已推送" else push + "，本地提交已保留，下次 build 一起推"
-
-
 def resolve_trip(arg):
     cur = state_dir() / "current"
     if arg:
@@ -631,7 +600,6 @@ def main():
     ap.add_argument("--sheets", nargs="?", const="all", help="收口：出每日实用图（全部，或逗号分隔的天序号）")
     ap.add_argument("--social", action="store_true", help="出社媒分享图（每个城市一张）")
     ap.add_argument("--no-maps", action="store_true", help="跳过地图（离线或只改文字时），沿用上次的图")
-    ap.add_argument("--no-commit", action="store_true", help="不提交数据仓库（测试样本用）")
     ap.add_argument("--now", help="当前时间，ISO 带时区（测试用；默认取系统时间）")
     a = ap.parse_args()
     tripdir = resolve_trip(a.trip)
@@ -697,9 +665,6 @@ def main():
         only = None if a.sheets == "all" else {int(x) for x in a.sheets.split(",")}
         for f in daysheet.render_all(trip, outdir, CACHE, only):
             print(f"实用图：{f}")
-    c = None if a.no_commit else commit(tripdir, now)
-    if c:
-        print(f"数据仓库已提交 {c[0]}（{c[1]}）")
     if gs:
         print(f"完整度：还差 {len(gs)} 项")
         for g in gs:

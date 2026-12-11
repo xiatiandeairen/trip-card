@@ -1,4 +1,4 @@
-"""XDG 目录：个人档案和行程在 data（同一个 git 仓库），当前行程在 state，地图缓存和生成物在 cache。"""
+"""XDG 目录：个人档案和行程在 data，当前行程在 state，地图缓存和生成物在 cache。"""
 import os
 from pathlib import Path
 
@@ -15,7 +15,7 @@ def profile_path():
 
 
 def data_dir():
-    """行程数据的根目录，也是 git 仓库的根。"""
+    """行程数据的根目录。"""
     return _xdg("XDG_DATA_HOME", "~/.local/share")
 
 

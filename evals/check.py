@@ -38,7 +38,7 @@ def fresh():
 
 
 def build(tmp, *extra, trip=None):
-    r = subprocess.run([sys.executable, str(BUILD), str(trip or tmp / "egypt"), "--no-maps", "--no-commit", "--now", NOW, *extra],
+    r = subprocess.run([sys.executable, str(BUILD), str(trip or tmp / "egypt"), "--no-maps", "--now", NOW, *extra],
                        capture_output=True, text=True, env=env(tmp))
     return r
 
@@ -200,7 +200,7 @@ def _():
 def _():
     tmp = fresh()
     build(tmp)
-    r = subprocess.run([sys.executable, str(BUILD), "--no-maps", "--no-commit", "--now", NOW], capture_output=True, text=True, env=env(tmp))
+    r = subprocess.run([sys.executable, str(BUILD), "--no-maps", "--now", NOW], capture_output=True, text=True, env=env(tmp))
     assert r.returncode == 0 and "egypt" in r.stdout, r.stdout + r.stderr
 
 

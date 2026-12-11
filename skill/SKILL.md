@@ -19,9 +19,7 @@ disable-model-invocation: true
 | 放什么 | 位置 |
 |---|---|
 | 个人档案：出发地、护照国籍和居留、会员等级、住宿原则、默认风格、联系电话 | `$XDG_DATA_HOME/trip-card/profile.json`（`~/.local/share`） |
-| 每趟行程：`trip.json`（唯一数据源）、`issues/<议题>.jsonl`（讨论原貌）、`docs/`（原始凭证，不发布、不入库） | `$XDG_DATA_HOME/trip-card/trips/<目的地-出发日期>/`（`~/.local/share`） |
-
-`$XDG_DATA_HOME/trip-card/` 是档案和所有行程共用的一个 git 仓库，远端是私有仓库 `trip-card-data`。
+| 每趟行程：`trip.json`（唯一数据源）、`issues/<议题>.jsonl`（讨论原貌）、`docs/`（原始凭证，不发布） | `$XDG_DATA_HOME/trip-card/trips/<目的地-出发日期>/`（`~/.local/share`） |
 | 当前在做哪一趟、build 日志 | `$XDG_STATE_HOME/trip-card/`（`~/.local/state`） |
 | 地图底图、景点照片、全部生成物（黑板页、图册、实用图、社媒图） | `$XDG_CACHE_HOME/trip-card/`（`~/.cache`） |
 
@@ -32,7 +30,7 @@ disable-model-invocation: true
 每轮对话改了内容或决定，都按顺序做：
 
 1. 写回数据：改 `trip.json` 里受影响的字段（方案、结论、订单、日程）；这轮属于某条议题时，用 `python3 <本目录>/scripts/note.py turn <议题> --who 你 --text 用户原话` 和 `--who 我 --text 回答摘要（2～3 句）[--file 这轮出的表或图]` 各追加一条，没有合适的议题先 `note.py new`。完成判据：这轮回答里出现的每个新方案、价格、结论都能在数据里找到。
-2. 运行 `python3 <本目录>/scripts/build.py <行程目录> --stage <scratchpad>/publish`（省略目录时用当前行程）。完成判据：输出生成物路径、计数、钱、最近截止、"完整度"清单和数据仓库自动提交的短哈希和推送结果；校验失败时按提示改数据再跑。地图数据首次下载较慢，只改文字时加 `--no-maps`。
+2. 运行 `python3 <本目录>/scripts/build.py <行程目录> --stage <scratchpad>/publish`（省略目录时用当前行程）。完成判据：输出生成物路径、计数、钱、最近截止、"完整度"清单；校验失败时按提示改数据再跑。地图数据首次下载较慢，只改文字时加 `--no-maps`。
 3. 只在三种情形发布：一条议题有了结论、有新方案进入比较、用户要看黑板。用 Artifact 工具发布 `--stage` 目录里的 `board.html`，`publish.url` 为空时新发布并把链接写回，不为空时带上它。完成判据：返回的链接等于 `publish.url`。
 
 ## 流程
@@ -50,7 +48,7 @@ disable-model-invocation: true
 ## 议题
 
 - 每条议题让读者不看聊天记录也能回忆：问题、决策依据、比过的方案（价格、优缺点、为什么划掉）、结论、代价、影响到哪几天、出处；展开能看到逐轮原貌。结构借鉴 IBIS（议题 → 方案 → 论据）和 MADR（决策依据、考虑过的方案）。
-- 推翻结论：旧结论标"已被取代"并指向新结论，不删；告诉用户哪几天、哪些订单跟着变了（看 git 差异）。
+- 推翻结论：旧结论标"已被取代"并指向新结论，不删；告诉用户哪几天、哪些订单跟着变了。
 - 说错了：在议题里记一条更正，写错在哪、依据是什么；用户和分享对象回看时能看到结论是怎么纠正过来的。
 - 插问：先回答，结果写进对应议题或新开一条，然后回到当前这一步。
 
