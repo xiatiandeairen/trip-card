@@ -9,6 +9,7 @@ live on one shareable trip board, with a one-page daily sheet for the road.
 
 [![Claude skill](https://img.shields.io/badge/Claude-skill-d97757)](#install)
 [![Python](https://img.shields.io/badge/python-3-3776ab?logo=python&logoColor=white)](#requirements)
+[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue)](#license)
 
 English · [简体中文](README.zh-CN.md)
 
@@ -41,6 +42,7 @@ agent  4 candidates, each with suggested days, round-trip airfare from the airli
 - [Your data](#your-data)
 - [What it runs](#what-it-runs)
 - [Contributing](#contributing)
+- [License](#license)
 
 ## Why trip-card
 
@@ -165,3 +167,7 @@ $ python3 evals/check.py
 ```
 
 Behavior scenarios for the skill itself are in `evals/scenarios.json`, each with the past failure it came from.
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.

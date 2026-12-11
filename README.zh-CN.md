@@ -9,6 +9,7 @@
 
 [![Claude skill](https://img.shields.io/badge/Claude-skill-d97757)](#安装)
 [![Python](https://img.shields.io/badge/python-3-3776ab?logo=python&logoColor=white)](#环境要求)
+[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue)](#许可证)
 
 [English](README.md) · 简体中文
 
@@ -41,6 +42,7 @@ agent  4 个候选地，各附建议天数、航司官网的往返机票价（�
 - [你的数据](#你的数据)
 - [它会运行什么](#它会运行什么)
 - [参与开发](#参与开发)
+- [许可证](#许可证)
 
 ## 为什么需要 trip-card
 
@@ -165,3 +167,7 @@ $ python3 evals/check.py
 ```
 
 skill 本身的行为场景在 `evals/scenarios.json`，每条附它来自哪次失败。
+
+## 许可证
+
+可任选 [Apache License, Version 2.0](LICENSE-APACHE) 或 [MIT license](LICENSE-MIT)。
