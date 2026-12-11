@@ -1,4 +1,4 @@
-"""XDG 目录：个人档案在 config，行程在 data，当前行程在 state，地图缓存和生成物在 cache。"""
+"""XDG 目录：个人档案和行程在 data（同一个 git 仓库），当前行程在 state，地图缓存和生成物在 cache。"""
 import os
 from pathlib import Path
 
@@ -11,7 +11,7 @@ CACHE = _xdg("XDG_CACHE_HOME", "~/.cache")
 
 
 def profile_path():
-    return _xdg("XDG_CONFIG_HOME", "~/.config") / "profile.json"
+    return data_dir() / "profile.json"
 
 
 def data_dir():

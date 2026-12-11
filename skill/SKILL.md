@@ -14,12 +14,14 @@ disable-model-invocation: true
 
 ## 目录
 
-按 XDG 规范分四处，环境变量未设置时用括号里的默认值：
+按 XDG 规范分三处，环境变量未设置时用括号里的默认值：
 
 | 放什么 | 位置 |
 |---|---|
-| 个人档案：出发地、护照国籍和居留、会员等级、住宿原则、默认风格、联系电话 | `$XDG_CONFIG_HOME/trip-card/profile.json`（`~/.config`） |
-| 每趟行程：`trip.json`（唯一数据源）、`issues/<议题>.jsonl`（讨论原貌）、`docs/`（原始凭证，不发布、不入库）；`$XDG_DATA_HOME/trip-card/` 是所有行程共用的一个 git 仓库，远端是私有仓库 `trip-card-data` | `$XDG_DATA_HOME/trip-card/trips/<目的地-出发日期>/`（`~/.local/share`） |
+| 个人档案：出发地、护照国籍和居留、会员等级、住宿原则、默认风格、联系电话 | `$XDG_DATA_HOME/trip-card/profile.json`（`~/.local/share`） |
+| 每趟行程：`trip.json`（唯一数据源）、`issues/<议题>.jsonl`（讨论原貌）、`docs/`（原始凭证，不发布、不入库） | `$XDG_DATA_HOME/trip-card/trips/<目的地-出发日期>/`（`~/.local/share`） |
+
+`$XDG_DATA_HOME/trip-card/` 是档案和所有行程共用的一个 git 仓库，远端是私有仓库 `trip-card-data`。
 | 当前在做哪一趟、build 日志 | `$XDG_STATE_HOME/trip-card/`（`~/.local/state`） |
 | 地图底图、景点照片、全部生成物（黑板页、图册、实用图、社媒图） | `$XDG_CACHE_HOME/trip-card/`（`~/.cache`） |
 

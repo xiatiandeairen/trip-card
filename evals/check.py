@@ -27,7 +27,7 @@ def case(name):
 
 
 def env(tmp):
-    return {**os.environ, "XDG_CONFIG_HOME": str(FIX / "config"), "XDG_STATE_HOME": str(tmp / "state"),
+    return {**os.environ, "XDG_DATA_HOME": str(FIX / "data"), "XDG_STATE_HOME": str(tmp / "state"),
             "XDG_CACHE_HOME": str(tmp / "cache")}
 
 
@@ -63,6 +63,13 @@ def _():
     assert d["counts"]["booked"] == 8, d["counts"]
     assert round(d["money"]["paid"]["range"][0]) == 3536, d["money"]["paid"]
     assert round(d["money"]["venue"]["range"][0]) == 112, d["money"]["venue"]
+
+
+@case("个人档案从数据目录读")
+def _():
+    tmp = fresh()
+    assert build(tmp).returncode == 0
+    assert data(tmp)["_"]["profile"]["home"] == "迪拜（DXB）", data(tmp)["_"]["profile"]
 
 
 @case("截止按时间排，已过的不显示")

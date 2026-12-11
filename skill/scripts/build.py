@@ -593,7 +593,7 @@ def commit(tripdir, now):
     if not (root / ".git").exists():
         g("init", "-q")
         (root / ".gitignore").write_text("trips/*/docs/\n.DS_Store\n")
-    g("add", "-A", "--", rel, ".gitignore")
+    g("add", "-A", "--", rel, ".gitignore", *(["profile.json"] if (root / "profile.json").exists() else []))
     if g("diff", "--cached", "--quiet").returncode == 0:
         return None
     r = g("commit", "-q", "-m", f"chore: snapshot {tripdir.name} {now:%Y-%m-%d %H:%M}")
